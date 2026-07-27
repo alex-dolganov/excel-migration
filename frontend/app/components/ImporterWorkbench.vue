@@ -7317,9 +7317,11 @@ onUnmounted(() => {
                               ? 'border-[#2e6bd9] bg-[#edf5ff] text-[#2e6bd9]'
                               : 'border-[#d9e2ec] bg-white text-[#516478]'"
                             :disabled="(linkedDedupSettings[group.id]?.strategy || 'create') === 'create'"
+                            :title="item.hint || undefined"
                             @click="toggleLinkedDedupField(group.id, item.id)"
                           >
                             {{ item.label }}
+                            <span v-if="item.updatesById" class="ml-1 text-xs opacity-70">· {{ t('importer.dedup.id_update_badge') }}</span>
                           </button>
                         </div>
 
@@ -7380,7 +7382,11 @@ onUnmounted(() => {
                     <div class="rounded-[16px] border border-white/70 bg-white/85 px-4 py-4 text-sm text-[#5f7285]">
                       <div class="font-medium text-[#314256]">{{ t('importer.dedup.simple_title') }}</div>
                       <div class="mt-1 text-xs text-[#7f92a7]">
-                        {{ t('importer.dedup.simple_hint') }}
+                        {{ simpleDedupPreset.matchById ? t('importer.dedup.id_simple_hint') : t('importer.dedup.simple_hint') }}
+                      </div>
+
+                      <div v-if="simpleDedupPreset.matchById && dedupStrategy !== 'create'" class="mt-2 text-xs text-[#7f92a7]">
+                        {{ t('importer.dedup.id_update_caption') }}
                       </div>
 
                       <div
@@ -7450,14 +7456,23 @@ onUnmounted(() => {
                             ? 'border-[#2e6bd9] bg-[#edf5ff] text-[#2e6bd9]'
                             : 'border-[#d9e2ec] bg-white text-[#516478]'"
                           :disabled="dedupStrategy === 'create'"
+                          :title="item.hint || undefined"
                           @click="toggleDedupField(item.id)"
                         >
                           {{ item.label }}
+                          <span v-if="item.updatesById" class="ml-1 text-xs opacity-70">· {{ t('importer.dedup.id_update_badge') }}</span>
                         </button>
                       </div>
 
                       <div v-else class="mt-3 text-sm text-[#7f92a7]">
                         {{ t('importer.dedup.advanced_keys_empty') }}
+                      </div>
+
+                      <div
+                        v-if="dedupStrategy !== 'create' && dedupFields.includes('ID')"
+                        class="mt-2 text-xs text-[#7f92a7]"
+                      >
+                        {{ t('importer.dedup.id_update_caption') }}
                       </div>
 
                       <div

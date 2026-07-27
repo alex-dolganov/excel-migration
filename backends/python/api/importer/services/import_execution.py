@@ -31,7 +31,12 @@ from .report_metadata import build_import_result_report_meta
 from .task_resolution import BitrixTaskResolver, is_task_reference_field
 from .user_resolution import BitrixUserResolver, is_task_user_reference_field
 from .value_normalization import build_discrete_value_keys, resolve_value_mapping
-from .b24_fields import SMART_PROCESS_ENTITY_TYPE, get_linked_import_schema, normalize_smart_process_entity_config
+from .b24_fields import (
+    SMART_PROCESS_ENTITY_TYPE,
+    get_linked_import_schema,
+    normalize_smart_process_entity_config,
+    service_id_field_key,
+)
 
 
 TASK_CHILD_API_METHODS = {
@@ -227,7 +232,7 @@ def _flush_crm_batch(account, entity_type: str, pending_batch: list) -> tuple:
         str(i): BitrixAPIRequest(
             bitrix_token=account,
             api_method=method,
-            params={"fields": payload},
+            params={"fields": strip_service_id_field(entity_type, payload)},
         )
         for i, (_row_number, payload) in enumerate(pending_batch)
     }
@@ -859,7 +864,34 @@ def normalize_record_id(record_id):
     try:
         return int(record_id)
     except (TypeError, ValueError):
+        # Excel часто отдаёт целочисленный ID как '12345.0'/'12345,0' — приводим к int.
+        try:
+            number = float(str(record_id).strip().replace(",", "."))
+        except (TypeError, ValueError):
+            return record_id
+        if number.is_integer():
+            return int(number)
         return record_id
+
+
+def _is_id_only_dedup_fields(fields) -> bool:
+    """True, если единственный ключ дедупа — ID записи Bitrix24 (регистр не важен)."""
+    if not isinstance(fields, (list, tuple)) or len(fields) != 1:
+        return False
+    return str(fields[0]).strip().lower() == "id"
+
+
+def strip_service_id_field(entity_type: str, fields):
+    """Вырезает служебный ключ ID из payload перед записью (crm.*.add/.update).
+
+    ID нужен только для поиска/обновления существующей записи, писать его нельзя
+    (в create) и не нужно (в update). Скоуплено по типу: для crm_files_*/task_*/user/
+    department, где ID — реальный целевой параметр, это no-op.
+    """
+    key = service_id_field_key(entity_type)
+    if key and isinstance(fields, dict) and key in fields:
+        return {name: value for name, value in fields.items() if name != key}
+    return fields
 
 
 def _normalize_batch_collection(collection) -> dict:
@@ -1305,19 +1337,22 @@ def find_existing_record(account, entity_type: str, row_payload: dict, dedup_set
     if entity_type in TASK_ENTITY_TYPES or entity_type in CRM_FILES_ENTITY_TYPES or entity_type in CRM_ACTIVITY_ENTITY_TYPES:
         return None
 
+    # Обновление по ID: если единственный ключ дедупа — ID записи Bitrix24, берём record_id
+    # прямо из строки без поиска через API. Работает для CRM (lead/contact/company/deal) и
+    # смарт-процессов (ключ 'id'). Пустой ID → совпадения нет (строка уйдёт на создание).
+    service_id_key = service_id_field_key(entity_type)
+    if service_id_key and _is_id_only_dedup_fields(dedup_settings["fields"]):
+        raw_id = extract_dedup_lookup_value(row_payload.get(service_id_key))
+        record_id = normalize_record_id(raw_id) if raw_id not in (None, "") else None
+        if record_id is None:
+            return None
+        return {"record_id": record_id, "duplicate_match_fields": [service_id_key], "dedup_missing_fields": []}
+
     if entity_type == SMART_PROCESS_ENTITY_TYPE:
         return _find_smart_process_existing_record(account, row_payload, dedup_settings, context=context)
 
     if entity_type in HR_ENTITY_TYPES:
         return _find_hr_existing_record(account, entity_type, row_payload, dedup_settings)
-
-    # Special case: if "ID" is the only dedup field, use it directly as record_id (no API search needed)
-    if dedup_settings["fields"] == ["ID"]:
-        raw_id = extract_dedup_lookup_value(row_payload.get("ID"))
-        record_id = normalize_record_id(raw_id) if raw_id else None
-        if record_id is None:
-            return None
-        return {"record_id": record_id, "duplicate_match_fields": ["ID"], "dedup_missing_fields": []}
 
     scope = get_entity_scope(account.client, entity_type)
     list_method = getattr(scope, "list", None)
@@ -1390,13 +1425,14 @@ def build_dedup_lookup_cache_key(entity_type: str, row_payload: dict, dedup_sett
             ("NAME", extract_dedup_lookup_value(row_payload.get("NAME"))),
         )
 
-    if fields == ("ID",):
+    if _is_id_only_dedup_fields(fields):
+        id_field = str(fields[0]).strip()
         return (
             normalized_entity_type,
             strategy,
             condition,
             fields,
-            ("ID", extract_dedup_lookup_value(row_payload.get("ID"))),
+            ("ID", extract_dedup_lookup_value(row_payload.get(id_field))),
         )
 
     if normalized_entity_type == SMART_PROCESS_ENTITY_TYPE:
@@ -1465,7 +1501,7 @@ def _warm_dedup_cache(
         return
     if entity_type in TASK_ENTITY_TYPES or entity_type in CRM_FILES_ENTITY_TYPES or entity_type in CRM_ACTIVITY_ENTITY_TYPES:
         return
-    if entity_type in HR_ENTITY_TYPES or dedup_fields == ["ID"] or entity_type == SMART_PROCESS_ENTITY_TYPE:
+    if entity_type in HR_ENTITY_TYPES or _is_id_only_dedup_fields(dedup_fields) or entity_type == SMART_PROCESS_ENTITY_TYPE:
         return
 
     api_method = _CRM_BATCH_LIST_METHODS.get(entity_type)
@@ -1922,6 +1958,9 @@ def update_entity_record(account, entity_type: str, record_id, fields: dict):
     if entity_type == SMART_PROCESS_ENTITY_TYPE:
         raise ValueError("Smart process update requires entity context")
 
+    # Служебный ключ ID нельзя передавать в crm.*.update как поле — только record_id.
+    fields = strip_service_id_field(entity_type, fields)
+
     if entity_type == "user":
         _update_user(account, record_id, fields)
         return True
@@ -1953,6 +1992,7 @@ def update_entity_record(account, entity_type: str, record_id, fields: dict):
 
 def update_smart_process_record(account, entity_config: dict, record_id, fields: dict):
     smart_process_config = normalize_smart_process_entity_config(entity_config)
+    fields = strip_service_id_field(SMART_PROCESS_ENTITY_TYPE, fields)
     response = BitrixAPIRequest(
         bitrix_token=account,
         api_method="crm.item.update",
@@ -2062,6 +2102,10 @@ def _get_or_create_checklist_group(account, task_id: int, context: dict | None) 
 
 def create_entity_record(account, entity_type: str, fields: dict, *, context: dict | None = None):
     task_resolver = BitrixTaskResolver(account)
+
+    # Служебный ключ ID (для CRM/смарт-процесса) нельзя писать при создании — вырезаем.
+    # Для crm_files_*/task_*/user/department это no-op (там ID — реальный целевой параметр).
+    fields = strip_service_id_field(entity_type, fields)
 
     if entity_type in CRM_FILES_ENTITY_TYPES:
         raw_id = normalize_value(fields.get("ID"))

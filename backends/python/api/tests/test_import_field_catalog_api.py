@@ -53,8 +53,9 @@ class ImportFieldCatalogApiTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["entity_type"], "lead")
+        self.assertTrue(any(item["id"].upper() == "ID" for item in response.json()["items"]))
         self.assertEqual(
-            response.json()["items"],
+            [item for item in response.json()["items"] if item["id"].upper() != "ID"],
             [
                 {
                     "id": "TITLE",
@@ -114,7 +115,8 @@ class ImportFieldCatalogApiTest(TestCase):
         ids = [item["id"] for item in response.json()["items"]]
         self.assertIn("TITLE", ids)
         self.assertIn("UF_CRM_CUSTOM_FIELD", ids)
-        self.assertNotIn("ID", ids)
+        # ID теперь синтетическое поле-ключ (обновление по ID) — должно предлагаться в каталоге.
+        self.assertIn("ID", ids)
         self.assertNotIn("DATE_CREATE", ids)
         self.assertNotIn("UF_CRM_KASSA_ORDER_CRC", ids)
         self.assertNotIn("UF_CRM_PAYMENT_AMOUNT", ids)
@@ -153,8 +155,9 @@ class ImportFieldCatalogApiTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(item["id"].upper() == "ID" for item in response.json()["items"]))
         self.assertEqual(
-            response.json()["items"],
+            [item for item in response.json()["items"] if item["id"].upper() != "ID"],
             [
                 {
                     "id": "UF_CRM_CUSTOM_PROMO",
@@ -211,8 +214,9 @@ class ImportFieldCatalogApiTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertTrue(any(item["id"].upper() == "ID" for item in response.json()["items"]))
         self.assertEqual(
-            response.json()["items"],
+            [item for item in response.json()["items"] if item["id"].upper() != "ID"],
             [
                 {
                     "id": "NAME",
@@ -2141,8 +2145,9 @@ class ImportFieldCatalogApiTest(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()["entity_type"], "smart_process")
         self.assertEqual(response.json()["entity_config"], {"entityTypeId": 128})
+        self.assertTrue(any(item["id"].upper() == "ID" for item in response.json()["items"]))
         self.assertEqual(
-            response.json()["items"],
+            [item for item in response.json()["items"] if item["id"].upper() != "ID"],
             [
                 {
                     "id": "title",
@@ -2475,8 +2480,9 @@ class ImportFieldCatalogApiTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(any(item["id"].upper() == "ID" for item in response.json()["items"]))
         self.assertEqual(
-            response.json()["items"],
+            [item for item in response.json()["items"] if item["id"].upper() != "ID"],
             [
                 {
                     "id": "title",

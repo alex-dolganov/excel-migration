@@ -1060,6 +1060,22 @@ def _resolve_bitrix_field_title(field_id: str, field_meta: dict[str, Any]) -> st
 # CRM-сущности, для каталога которых скрываем непригодные для импорта поля.
 _CRM_MAPPING_FIELD_ENTITY_TYPES = {"lead", "contact", "company", "deal"}
 
+# Служебное поле-ключ «ID записи Bitrix24». Bitrix отдаёт ID как read-only и мы его
+# вырезаем из каталога, поэтому вместо него добавляем синтетическое сопоставимое поле:
+# оно позволяет положить в колонку файла ID существующей записи и обновлять её точно по ID.
+# Для CRM ключ называется 'ID', для смарт-процесса — 'id' (под camelCase crm.item.*).
+SERVICE_ID_KEY_FIELDS = {
+    "lead": "ID",
+    "contact": "ID",
+    "company": "ID",
+    "deal": "ID",
+    SMART_PROCESS_ENTITY_TYPE: "id",
+}
+
+
+def service_id_field_key(entity_type: str) -> str:
+    return SERVICE_ID_KEY_FIELDS.get(entity_type, "")
+
 # Префиксы системных пользовательских полей CRM (касса/оплата/рассрочка и т.п.) —
 # их добавляют модули, для ручного импорта они не нужны и засоряют сопоставление.
 _SYSTEM_CRM_USERFIELD_PREFIXES = (
@@ -1122,6 +1138,31 @@ def normalize_fields_result(fields_result: dict[str, Any], entity_type: str = ""
                 "multiple": normalize_bitrix_bool(field_meta.get("isMultiple", field_meta.get("multiple"))),
                 "is_custom": is_custom,
                 "items": normalize_field_items(field_meta.get("items")),
+            }
+        )
+
+    # Синтетическое служебное поле-ключ ID: сопоставив с ним колонку файла, пользователь
+    # может обновлять существующие записи точно по ID Bitrix24 (см. dedup «Обновлять по ID»).
+    # Значение ID используется только для поиска/обновления и вырезается перед записью
+    # (strip_service_id_field), поэтому оно безопасно для сценария создания новых записей.
+    service_id_key = service_id_field_key(entity_type)
+    if service_id_key:
+        service_key_lower = service_id_key.lower()
+        normalized_fields = [
+            field
+            for field in normalized_fields
+            if str(field.get("id") or "").strip().lower() != service_key_lower
+        ]
+        normalized_fields.append(
+            {
+                "id": service_id_key,
+                "title": "ID записи Bitrix24",
+                "type": "integer",
+                "required": False,
+                "multiple": False,
+                "is_custom": False,
+                "items": [],
+                "is_service_key": True,
             }
         )
 

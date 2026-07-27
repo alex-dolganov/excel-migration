@@ -471,7 +471,10 @@
       "match_all_hint": "Uma duplicata é encontrada apenas se todos os campos selecionados corresponderem",
       "match_any_hint": "Uma duplicata é encontrada se pelo menos um campo corresponder",
       "advanced_keys_required": "Selecione pelo menos uma chave de busca — sem ela, duplicatas não serão encontradas e todas as linhas serão criadas novamente.",
-      "id_search_hint": "Busca direta pelo ID do registro Bitrix24"
+      "id_search_hint": "Busca direta pelo ID do registro Bitrix24",
+      "id_update_badge": "atualizar por ID",
+      "id_update_caption": "A chave \"ID do registro Bitrix24\" atualiza os registros existentes exatamente pelo ID. Linhas sem ID são criadas como novas.",
+      "id_simple_hint": "Coluna com ID do registro Bitrix24 encontrada — duplicatas são buscadas exatamente pelo ID e os registros existentes são atualizados."
     },
     "progress": {
       "retry": "Repetir importação",

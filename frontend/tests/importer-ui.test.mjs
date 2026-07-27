@@ -30,6 +30,8 @@ import {
   buildMappingPayload,
   buildValueMappingRows,
   buildDedupPayload,
+  buildSimpleDedupPreset,
+  buildDedupFieldOptions,
   buildDedupWeakeningNotice,
   buildImportRunProblemGroups,
   buildImportRunRows,
@@ -3799,4 +3801,53 @@ test('import mode, scenario, wizard, badge and filter labels use the module tran
   assert.equal(getImportModeMeta('simple').label, 'Простой импорт')
   assert.equal(getWizardNextLabel(2), 'Далее: Предпросмотр')
   assert.equal(buildMigrationStatusBadge({}).label, 'Ожидает запуска')
+})
+
+test('buildSimpleDedupPreset uses ID key and update strategy when an ID column is mapped', () => {
+  const preset = buildSimpleDedupPreset({
+    entityType: 'deal',
+    mappingRows: [{ targetFieldId: 'ID' }, { targetFieldId: 'TITLE' }],
+  })
+  assert.equal(preset.matchById, true)
+  assert.equal(preset.strategy, 'update')
+  assert.deepEqual(preset.fields, ['ID'])
+  assert.equal(preset.available, true)
+})
+
+test('buildSimpleDedupPreset falls back to EMAIL/PHONE/TITLE without an ID column', () => {
+  const preset = buildSimpleDedupPreset({
+    entityType: 'contact',
+    mappingRows: [{ targetFieldId: 'EMAIL' }],
+  })
+  assert.equal(preset.matchById, false)
+  assert.deepEqual(preset.fields, ['EMAIL'])
+})
+
+test('buildSimpleDedupPreset does not treat linked COMPANY__ID as a direct ID key', () => {
+  const preset = buildSimpleDedupPreset({
+    entityType: 'deal',
+    mappingRows: [{ targetFieldId: 'COMPANY__ID' }],
+  })
+  assert.equal(preset.matchById, false)
+})
+
+test('buildDedupFieldOptions flags the ID option with updatesById and a hint', () => {
+  const options = buildDedupFieldOptions(
+    [{ targetFieldId: 'ID' }, { targetFieldId: 'EMAIL' }],
+    [{ id: 'ID', title: 'ID' }, { id: 'EMAIL', title: 'E-mail' }],
+  )
+  const idOption = options.find((o) => o.id === 'ID')
+  const emailOption = options.find((o) => o.id === 'EMAIL')
+  assert.equal(idOption.updatesById, true)
+  assert.ok(idOption.hint)
+  assert.equal(emailOption.updatesById, false)
+})
+
+test('buildDedupFieldOptions flags linked sub-entity ID (COMPANY__ID) as updatesById', () => {
+  const options = buildDedupFieldOptions(
+    [{ targetFieldId: 'COMPANY__ID' }],
+    [{ id: 'COMPANY__ID', title: 'ID компании' }],
+  )
+  const idOption = options.find((o) => o.id === 'COMPANY__ID')
+  assert.equal(idOption.updatesById, true)
 })

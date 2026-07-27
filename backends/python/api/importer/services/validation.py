@@ -169,7 +169,15 @@ def parse_datetime_value(value: str):
 
 
 def parse_integer_value(value: str) -> int:
-    return int(normalize_value(value))
+    normalized_value = normalize_value(value)
+    try:
+        return int(normalized_value)
+    except ValueError:
+        # Excel часто хранит целые (в т.ч. ID записи) как '12345.0'/'12345,0'.
+        number = float(normalized_value.replace(",", "."))
+        if number.is_integer():
+            return int(number)
+        raise
 
 
 def parse_number_value(value: str) -> float:

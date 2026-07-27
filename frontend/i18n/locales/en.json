@@ -471,7 +471,10 @@
       "match_all_hint": "A duplicate is found only if all selected fields match",
       "match_any_hint": "A duplicate is found if at least one field matches",
       "advanced_keys_required": "Select at least one search key — without it, duplicates won't be found and all rows will be created anew.",
-      "id_search_hint": "Direct search by Bitrix24 record ID"
+      "id_search_hint": "Direct search by Bitrix24 record ID",
+      "id_update_badge": "update by ID",
+      "id_update_caption": "The \"Bitrix24 record ID\" key updates existing records exactly by their ID. Rows without an ID are created as new.",
+      "id_simple_hint": "A Bitrix24 record ID column was found — duplicates are matched exactly by ID and existing records are updated."
     },
     "progress": {
       "retry": "Import retry",

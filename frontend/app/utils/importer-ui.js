@@ -720,6 +720,20 @@ export function buildSimpleDedupPreset({ entityType, mappingRows } = {}) {
     }
   }
 
+  // Прямое сопоставление колонки с полем «ID записи Bitrix24» (без префикса связанного
+  // импорта) означает точечное обновление существующих записей по их ID.
+  const hasDirectIdKey = (Array.isArray(mappingRows) ? mappingRows : [])
+    .some((row) => String(row?.targetFieldId || '').trim().toUpperCase() === 'ID')
+  if (hasDirectIdKey) {
+    return {
+      strategy: 'update',
+      condition: 'any',
+      fields: ['ID'],
+      available: true,
+      matchById: true,
+    }
+  }
+
   const mappedFields = Array.from(new Set(
     (Array.isArray(mappingRows) ? mappingRows : [])
       .map((row) => String(row?.targetFieldId || '').trim().toUpperCase())
@@ -733,6 +747,7 @@ export function buildSimpleDedupPreset({ entityType, mappingRows } = {}) {
     condition: 'any',
     fields: recommendedFields,
     available: recommendedFields.length > 0,
+    matchById: false,
   }
 }
 
@@ -1896,10 +1911,13 @@ export function buildDedupFieldOptions(mappingRows, fields, t = null) {
     .map((fieldId) => {
       const field = fieldIndex.get(fieldId)
       const idHint = t ? t('importer.dedup.id_search_hint', 'Прямой поиск по ID записи Bitrix24') : 'Прямой поиск по ID записи Bitrix24'
+      // 'ID' — обычный тип; 'COMPANY__ID'/'CONTACT__ID'/'DEAL__ID' — ID под-сущности в связанном импорте.
+      const updatesById = fieldId === 'ID' || fieldId.endsWith('__ID')
       return {
         id: fieldId,
         label: formatImporterFieldLabel(fieldId, field?.title, t),
-        hint: fieldId === 'ID' ? idHint : undefined,
+        hint: updatesById ? idHint : undefined,
+        updatesById,
       }
     })
 }
