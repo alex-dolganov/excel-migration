@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .agents/skills/scripts/session-brief.sh",
+            "timeout": 25,
+            "statusMessage": "Собираю брифинг сессии AIDD…"
+          },
+          {
+            "type": "command",
+            "command": "bash .agents/skills/scripts/lean-context.sh",
+            "timeout": 5,
+            "statusMessage": "Правила AIDD — в сессию…"
+          },
+          {
+            "type": "command",
+            "command": "bash .agents/skills/scripts/lean-context.sh rules/model-selection.md",
+            "timeout": 5,
+            "statusMessage": "Профиль модели AIDD — по среде исполнения…"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .agents/skills/scripts/lean-context.sh",
+            "timeout": 5,
+            "statusMessage": "Правила AIDD — субагенту…"
+          },
+          {
+            "type": "command",
+            "command": "bash .agents/skills/scripts/lean-context.sh rules/model-selection.md",
+            "timeout": 5,
+            "statusMessage": "Профиль модели AIDD — субагенту…"
+          }
+        ]
+      }
+    ]
+  }
+}
