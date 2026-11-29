@@ -134,3 +134,11 @@ When displaying Bitrix24 field names in the UI, always translate via `formatImpo
 - Frontend: `node --test tests/importer-ui.test.mjs`
 - When changing field label output in `importer-ui.js`, update test expectations in `frontend/tests/importer-ui.test.mjs`
 - When changing `build_report_title()` in `report_metadata.py`, update `test_import_report_metadata.py`
+
+## Карта путей документации
+
+- prd: `docs/prd/`
+- progress: `docs/progress.md`
+- decisions: `docs/decisions/`
+- b24_group: `3585`          # группа проекта в Bitrix24 — без неё брифинг считает задачи по всему порталу
+- b24_root: `759021`            # корневая задача направления
