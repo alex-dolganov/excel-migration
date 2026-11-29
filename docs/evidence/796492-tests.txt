@@ -2,7 +2,9 @@
 
 Рабочая ветка: mpB24Dev/796492-import-dedup-rollback
 База функционального PR: mpB24Dev/excel-aidd-profile / 999ed53
-Baseline приложения: origin/main / 2c093f9
+Baseline приложения на момент проверки: 2c093f9 (origin/main перед слиянием профиля AIDD).
+Основная реализация: 99e80ee; PR https://github.com/alex-dolganov/excel-migration/pull/2
+Перед публикацией в ветку включён main / 7ec3a0f: backend/frontend относительно 99e80ee не изменились.
 
 Backend (изолированная копия /tmp/excel-796492-tests внутри api-python-worker;
 SQLite выбирается штатным settings.py для manage.py test;
