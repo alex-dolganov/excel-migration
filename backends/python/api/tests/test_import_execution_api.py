@@ -107,6 +107,10 @@ class ImportExecutionApiTest(TestCase):
         super().setUp()
         self.queue_env_override = patch.dict("os.environ", {"ENABLE_RABBITMQ": "0"}, clear=False)
         self.queue_env_override.start()
+        # Existing SDK fakes model empty records; snapshot reads use a separate request boundary.
+        snapshot_request = patch("importer.services.import_rollback._request", return_value={})
+        snapshot_request.start()
+        self.addCleanup(snapshot_request.stop)
         self.media_root = tempfile.mkdtemp()
         self.media_override = override_settings(MEDIA_ROOT=self.media_root)
         self.media_override.enable()

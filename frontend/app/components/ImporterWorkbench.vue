@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ImportRollbackControl from './ImportRollbackControl.vue'
 import {
   buildExampleTemplateDownloadMeta,
   buildImporterPermissionState,
@@ -5010,6 +5011,8 @@ onUnmounted(() => {
                   @click="resumeHistorySession(row.key)"
                 />
               </div>
+              <ImportRollbackControl :session-id="row.key" :session-status="row.status"
+                :rollback="recentSessions.find(item => String(item.id) === row.key)?.rollback" @changed="loadHistory" />
             </div>
           </div>
         </div>

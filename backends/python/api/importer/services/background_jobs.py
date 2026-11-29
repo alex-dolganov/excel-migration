@@ -179,6 +179,8 @@ def execute_import_session_run_background(*, session_id: str, account_id: str, p
     from importer.views import execute_import_session_run_now
 
     session, account = _load_background_context(session_id, account_id)
+    if session.rollback_status or session.changes.exists():
+        return {"session_id": str(session.id), "status": session.status}
     if session.status == ImportSession.Status.CANCELLED:
         _update_session_job_state(session, mode="run", state="cancelled")
         session.save(update_fields=["summary", "updated_at"])
@@ -214,6 +216,8 @@ def execute_import_session_dry_run_background(*, session_id: str, account_id: st
     from importer.views import execute_import_session_dry_run_now
 
     session, account = _load_background_context(session_id, account_id)
+    if session.rollback_status or session.changes.exists():
+        return {"session_id": str(session.id), "status": session.status}
     summary = session.summary if isinstance(session.summary, dict) else {}
     job = summary.get("job") if isinstance(summary.get("job"), dict) else {}
     job_mode = str(job.get("mode") or "preimport_scan").strip() or "preimport_scan"
@@ -248,6 +252,8 @@ def execute_import_session_retry_background(*, session_id: str, account_id: str)
     from importer.views import execute_import_session_retry_now
 
     session, account = _load_background_context(session_id, account_id)
+    if session.rollback_status:
+        return {"session_id": str(session.id), "status": session.status}
     if session.status == ImportSession.Status.CANCELLED:
         _update_session_job_state(session, mode="retry", state="cancelled")
         session.save(update_fields=["summary", "updated_at"])

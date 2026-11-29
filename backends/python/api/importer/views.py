@@ -13,6 +13,7 @@ from b24pysdk.error import BitrixRequestTimeout
 from kombu.exceptions import OperationalError as KombuOperationalError
 
 from django.conf import settings
+from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.clickjacking import xframe_options_exempt
@@ -50,6 +51,8 @@ from .services.error_messages import (
 )
 from .services.excel_values import normalize_xlsx_cell_value, parse_xlsx_date_style_formats
 from .services.import_execution import execute_dry_run, execute_import, normalize_entity_dedup_settings
+from .services.import_rollback import ImportJournal, SUPPORTED_ENTITIES, rollback_availability
+from .services.file_duplicates import FileDuplicateIndex
 from .services.mapping import (
     build_candidate_mapping_bundle,
     normalize_mapping_value,
@@ -369,6 +372,7 @@ def serialize_session(session: ImportSession) -> dict:
         "source_format": session.source_format,
         "status": session.status,
         "original_filename": session.original_filename,
+        "rollback": rollback_availability(session),
         "stored_file_name": session.stored_file.name,
         "file_size_bytes": session.file_size_bytes,
         "source_sheet_name": session.source_sheet_name,
@@ -431,6 +435,7 @@ def serialize_session_history_item(session: ImportSession) -> dict:
         "source_format": session.source_format,
         "status": session.status,
         "original_filename": session.original_filename,
+        "rollback": rollback_availability(session),
         "processed_rows": session.processed_rows,
         "successful_rows": session.successful_rows,
         "failed_rows": session.failed_rows,
@@ -1142,6 +1147,17 @@ def has_active_import_job(session: ImportSession) -> bool:
     job = summary.get("job") if isinstance(summary.get("job"), dict) else {}
     job_state = str(job.get("state") or "").strip().lower()
     return job_state in IMPORT_ACTIVE_JOB_STATES
+
+
+def claim_session_execution(session, *, retry=False):
+    with transaction.atomic():
+        locked = ImportSession.objects.select_for_update().get(pk=session.pk)
+        if locked.rollback_status or has_active_import_job(locked) or (not retry and locked.changes.exists()):
+            return None
+        locked.status = ImportSession.Status.RUNNING
+        locked.last_error = ""
+        locked.save(update_fields=["status", "last_error", "updated_at"])
+        return locked
 
 
 def build_template_entity_scope(entity_type: str, entity_config: dict | None = None) -> str:
@@ -1937,17 +1953,21 @@ def import_sessions(request: AuthorizedRequest):
         sessions_to_delete = ImportSession.objects.filter(
             portal_member_id=portal_member_id,
             status__in=deletable_statuses,
-        )
+        ).exclude(rollback_status="running")
         deleted_count = 0
         for session in sessions_to_delete:
             try:
-                if session.stored_file and session.stored_file.name:
-                    try:
-                        session.stored_file.delete(save=False)
-                    except Exception:
-                        pass
-                session.delete()
-                deleted_count += 1
+                with transaction.atomic():
+                    session = ImportSession.objects.select_for_update().get(pk=session.pk)
+                    if session.rollback_status == "running" or session.status not in deletable_statuses:
+                        continue
+                    if session.stored_file and session.stored_file.name:
+                        try:
+                            session.stored_file.delete(save=False)
+                        except Exception:
+                            pass
+                    session.delete()
+                    deleted_count += 1
             except Exception as exc:
                 logging.warning("Failed to delete session %s: %s", session.id, exc)
 
@@ -2255,6 +2275,8 @@ def import_session_apply_template(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if not has_permission(account, "templates.manage") or not can_edit_session(account, session):
         return permission_denied_response()
 
@@ -2515,6 +2537,8 @@ def import_session_mapping(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if request.method == "GET":
         if not can_view_session(account, session):
             return permission_denied_response()
@@ -2682,6 +2706,8 @@ def import_session_validate(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if not can_run_session(account, session):
         return permission_denied_response()
 
@@ -2810,6 +2836,8 @@ def execute_import_session_dry_run_now(
     *,
     mode: str = DRY_RUN_MODE_PREIMPORT_SCAN,
 ) -> dict:
+    if session.rollback_status or session.changes.exists():
+        raise ValueError("This import has a change history; start a new upload")
     set_import_error_language(get_session_language(session))
     preview_data = session.preview_data if isinstance(session.preview_data, dict) else {}
     columns = preview_data.get("columns")
@@ -2961,6 +2989,8 @@ def import_session_dry_run(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if not can_run_session(account, session):
         return permission_denied_response()
     if has_active_import_job(session):
@@ -3043,6 +3073,8 @@ def import_session_dry_run(request: AuthorizedRequest, session_id):
 
 
 def execute_import_session_run_now(session: ImportSession, account, *, per_row_decisions: dict | None = None) -> dict:
+    if session.rollback_status or session.changes.exists():
+        raise ValueError("This import has a change history; start a new upload")
     set_import_error_language(get_session_language(session))
     preview_data = session.preview_data if isinstance(session.preview_data, dict) else {}
     columns = preview_data.get("columns")
@@ -3112,6 +3144,13 @@ def execute_import_session_run_now(session: ImportSession, account, *, per_row_d
         if data_rows_count > import_limit:
             rows, row_numbers = truncate_rows_to_data_limit(rows, row_numbers, session.data_start_row, import_limit)
         session.total_rows = sum(1 for rn in row_numbers if rn >= session.data_start_row)
+        # A completed session is immutable; retry appends to the same journal instead.
+        session.rollback_supported = session.entity_type in SUPPORTED_ENTITIES and not any(
+            str(field.get("type") or "").lower() in {"file", "disk_file", "diskfile"}
+            and field.get("id") in saved_mapping for field in fields)
+        session.save(update_fields=["rollback_supported"])
+        journal = ImportJournal(session, account, fields) if session.rollback_supported else None
+        file_duplicate_index = FileDuplicateIndex(saved_dedup)
         create_phase_row_numbers, duplicate_phase_row_numbers = collect_preimport_scan_stage_row_numbers(preimport_scan_summary)
         if not create_phase_row_numbers and not duplicate_phase_row_numbers:
             create_phase_row_numbers = [rn for rn in row_numbers if rn >= session.data_start_row]
@@ -3193,6 +3232,8 @@ def execute_import_session_run_now(session: ImportSession, account, *, per_row_d
             validation_summary=validation_summary,
             fields=fields,
             dedup_settings=saved_dedup,
+            journal=journal,
+            file_duplicate_index=file_duplicate_index,
             should_cancel=lambda: is_session_cancel_requested(session.id),
             default_field_values=task_default_field_values,
             per_row_decisions=normalized_per_row_decisions,
@@ -3256,6 +3297,8 @@ def execute_import_session_run_now(session: ImportSession, account, *, per_row_d
                 validation_summary=validation_summary,
                 fields=fields,
                 dedup_settings=saved_dedup,
+                journal=journal,
+                file_duplicate_index=file_duplicate_index,
                 should_cancel=lambda: is_session_cancel_requested(session.id),
                 default_field_values=task_default_field_values,
                 per_row_decisions=normalized_per_row_decisions,
@@ -3339,6 +3382,8 @@ def import_session_run(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if session.rollback_status or (session.status == ImportSession.Status.COMPLETED and session.rollback_supported):
+        return JsonResponse({"error": "This import already has a change history; start a new upload"}, status=409)
     if not can_run_session(account, session):
         return permission_denied_response()
     if has_active_import_job(session):
@@ -3413,6 +3458,13 @@ def import_session_run(request: AuthorizedRequest, session_id):
             },
             status=400,
         )
+
+    if is_import_queue_enabled() and getattr(account, "id", None) is None:
+        return JsonResponse({"error": "Queue execution requires a persisted Bitrix24 account"}, status=400)
+
+    session = claim_session_execution(session, retry=False)
+    if session is None:
+        return JsonResponse({"error": "Import session is already running or rollback has started"}, status=409)
 
     if is_import_queue_enabled():
         if getattr(account, "id", None) is None:
@@ -3510,6 +3562,9 @@ def import_session_report_csv(request: AuthorizedRequest, session_id):
 
 
 def execute_import_session_retry_now(session: ImportSession, account) -> dict:
+    session.refresh_from_db()
+    if session.rollback_status:
+        raise ValueError("Import cannot be retried after rollback has started")
     set_import_error_language(get_session_language(session))
     preview_data = session.preview_data if isinstance(session.preview_data, dict) else {}
     columns = preview_data.get("columns")
@@ -3601,6 +3656,7 @@ def execute_import_session_retry_now(session: ImportSession, account) -> dict:
             validation_summary=validation_result,
             fields=fields,
             dedup_settings=saved_dedup,
+            journal=ImportJournal(session, account, fields) if session.rollback_supported else None,
             should_cancel=lambda: is_session_cancel_requested(session.id),
             default_field_values=task_default_field_values,
             per_row_decisions=normalize_per_row_decisions(import_settings.get("per_row_decisions")),
@@ -3672,6 +3728,8 @@ def import_session_retry_failed(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if session.rollback_status:
+        return JsonResponse({"error": "This import already has a change history; start a new upload"}, status=409)
     if not can_run_session(account, session):
         return permission_denied_response()
     if has_active_import_job(session):
@@ -3704,6 +3762,13 @@ def import_session_retry_failed(request: AuthorizedRequest, session_id):
     retry_row_numbers = collect_retryable_row_numbers(previous_import_run.get("results", []))
     if not retry_row_numbers:
         return JsonResponse({"error": "There are no failed rows to retry"}, status=400)
+
+    if is_import_queue_enabled() and getattr(account, "id", None) is None:
+        return JsonResponse({"error": "Queue execution requires a persisted Bitrix24 account"}, status=400)
+
+    session = claim_session_execution(session, retry=True)
+    if session is None:
+        return JsonResponse({"error": "Import session is already running or rollback has started"}, status=409)
 
     if is_import_queue_enabled():
         if getattr(account, "id", None) is None:
@@ -3749,6 +3814,8 @@ def import_session_upload(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if not can_edit_session(account, session):
         return permission_denied_response()
 
@@ -3800,6 +3867,8 @@ def import_session_preview(request: AuthorizedRequest, session_id):
     session = load_portal_session(portal_member_id, portal_domain, session_id)
     if session is None:
         return JsonResponse({"error": "Import session not found"}, status=404)
+    if request.method != "GET" and (session.rollback_status or session.changes.exists()):
+        return JsonResponse({"error": "This import has a change history; start a new upload"}, status=409)
     if request.method == "GET":
         if not can_view_session(account, session):
             return permission_denied_response()

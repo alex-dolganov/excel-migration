@@ -5,6 +5,19 @@
     "runtime_error": "A página falhou em tempo de execução: {details}"
   },
   "importer": {
+    "rollback": {
+      "custom_field": "Campo personalizado",
+      "more": "Mostrar mais",
+      "start": "Desfazer importação", "retry": "Tentar desfazer novamente",
+      "confirm": "Os registros criados por este envio serão excluídos. Os campos atualizados serão restaurados; alterações posteriores serão mantidas. Continuar?",
+      "confirm_yes": "Sim, desfazer importação", "cancel": "Voltar",
+      "report": "Relatório de reversão", "download": "Baixar relatório CSV",
+      "unavailable": "Reversão indisponível: não há histórico salvo ou este tipo de importação não é compatível.",
+      "error": "Não foi possível desfazer a importação", "row": "Linha", "record": "Registro", "action": "Resultado",
+      "restored": "Campos restaurados", "preserved": "Alterações posteriores mantidas",
+      "states": {"running": "Reversão em andamento", "completed": "Importação desfeita", "failed": "Reversão incompleta. Verifique o relatório."},
+      "actions": {"pending": "Aguardando nova tentativa", "deleted": "Registro excluído", "restored": "Valores anteriores restaurados", "preserved_changes": "Alterações posteriores mantidas", "failed": "Não foi possível desfazer a alteração"}
+    },
     "home": {
       "title": "Selecione o tipo de importação",
       "description": "Sua escolha determina os próximos passos — formato de arquivo, mapeamento de campos e regras de duplicatas.",

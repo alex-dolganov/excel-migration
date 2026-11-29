@@ -73,12 +73,34 @@ class ImportSession(models.Model):
     import_settings = models.JSONField(default=dict, blank=True)
     summary = models.JSONField(default=dict, blank=True)
     last_error = models.TextField(blank=True)
+    rollback_status = models.CharField(max_length=16, blank=True, default="")
+    rollback_supported = models.BooleanField(default=False)
+    rollback_report = models.JSONField(default=dict, blank=True)
+    rollback_started_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "import_session"
         ordering = ["-created_at"]
+
+
+class ImportChange(models.Model):
+    session = models.ForeignKey(ImportSession, on_delete=models.CASCADE, related_name="changes")
+    row_number = models.PositiveIntegerField()
+    entity_type = models.CharField(max_length=32)
+    record_id = models.CharField(max_length=64, blank=True)
+    operation = models.CharField(max_length=8)
+    before = models.JSONField(default=dict)
+    after = models.JSONField(default=dict)
+    entity_config = models.JSONField(default=dict)
+    field_types = models.JSONField(default=dict)
+    field_titles = models.JSONField(default=dict)
+    state = models.CharField(max_length=16, default="prepared")
+    report = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["id"]
 
 
 class ImportTemplate(models.Model):

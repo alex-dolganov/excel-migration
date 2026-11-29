@@ -480,6 +480,14 @@ export const useApiStore = defineStore(
       })
     }
 
+    const importRollback = async (sessionId: string, start = false): Promise<{ item: Record<string, any> }> => {
+      return await $api(`/api/import-sessions/${sessionId}/rollback`, {
+        method: start ? 'POST' : 'GET',
+        headers: { Authorization: `Bearer ${tokenJWT.value}` },
+        ...(start ? { body: JSON.stringify({}) } : {}),
+      })
+    }
+
     const retryFailedImportSession = async (sessionId: string): Promise<{ item: Record<string, any> }> => {
       return await $api(`/api/import-sessions/${sessionId}/retry-failed`, {
         method: 'POST',
@@ -709,6 +717,7 @@ export const useApiStore = defineStore(
       dryRunImportSession,
       runImportSession,
       cancelImportSession,
+      importRollback,
       retryFailedImportSession,
       downloadImportSessionReportCsv,
       downloadImportExampleTemplateXlsx,
