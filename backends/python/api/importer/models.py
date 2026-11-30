@@ -181,3 +181,21 @@ class ImporterUserRole(models.Model):
                 name="uniq_importer_role_per_portal_user",
             ),
         ]
+
+
+class PromoState(models.Model):
+    portal_member_id = models.CharField(max_length=255)
+    b24_user_id = models.IntegerField()
+    campaign = models.CharField(max_length=64)
+    variant = models.CharField(max_length=1)
+    shown_at = models.DateTimeField()
+    clicks = models.PositiveIntegerField(default=0)
+    closes = models.PositiveIntegerField(default=0)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    close_method = models.CharField(max_length=8, blank=True)
+
+    class Meta:
+        db_table = "promo_state"
+        constraints = [models.UniqueConstraint(
+            fields=["portal_member_id", "b24_user_id", "campaign"], name="uniq_promo_user_campaign",
+        )]

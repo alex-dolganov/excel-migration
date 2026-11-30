@@ -116,4 +116,9 @@ IMPORT_MAX_FILE_SIZE_BYTES = _read_positive_int_env("IMPORT_MAX_FILE_SIZE_BYTES"
 DATA_UPLOAD_MAX_MEMORY_SIZE = IMPORT_MAX_FILE_SIZE_BYTES
 FILE_UPLOAD_MAX_MEMORY_SIZE = IMPORT_MAX_FILE_SIZE_BYTES
 
+# K-Promo: optional campaign settings; invalid/missing settings disable the offer.
+PROMO_ENABLED = os.environ.get("PROMO_ENABLED", "0") == "1"
+PROMO_URL = os.environ.get("PROMO_URL", "")
+PROMO_CAMPAIGN = os.environ.get("PROMO_CAMPAIGN", "vibecode-2026-11")
+
 CORS_ALLOW_ALL_ORIGINS = True

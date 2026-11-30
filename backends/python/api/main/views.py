@@ -185,6 +185,9 @@ def uninstall(request):
         logger.warning("ONAPPUNINSTALL rejected: unknown member_id=%s or wrong token", member_id)
         return JsonResponse({"error": "Forbidden"}, status=403)
 
+    from importer.models import PromoState
+    PromoState.objects.filter(portal_member_id=member_id).delete()
+
     updated = Bitrix24Account.objects.filter(member_id=member_id).update(
         access_token=None,
         refresh_token=None,

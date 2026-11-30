@@ -113,6 +113,7 @@ onMounted(async () => {
           />
         </Transition>
       </div>
+      <NuxtLink to="/privacy" class="block px-4 pb-4 text-sm underline">{{ t('mpPromo.privacyLink') }}</NuxtLink>
     </template>
   </div>
 </template>

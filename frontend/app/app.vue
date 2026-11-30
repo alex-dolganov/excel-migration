@@ -5,6 +5,8 @@ import * as locales from '@bitrix24/b24ui-nuxt/locale'
 const { locale, defaultLocale } = useI18n()
 const lang = computed(() => locales[locale.value]?.code || defaultLocale)
 const dir = computed(() => locales[locale.value]?.dir || 'ltr')
+const apiStore = useApiStore()
+const promoApi = { get: apiStore.getPromo, post: apiStore.postPromoEvent }
 
 useHead({
   htmlAttrs: { lang, dir }
@@ -20,5 +22,11 @@ useHead({
         <NuxtPage />
       </NuxtLayout>
     </B24DashboardGroup>
+    <MpPromoModal
+      v-if="apiStore.promoSubject"
+      :key="apiStore.promoSubject"
+      :subject="apiStore.promoSubject"
+      :api="promoApi"
+    />
   </B24App>
 </template>

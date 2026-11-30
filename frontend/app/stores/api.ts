@@ -1,7 +1,9 @@
 import type { B24Frame } from '@bitrix24/b24jssdk'
+import type { Promo, PromoEvent } from '../../vendor/mp-kernel/ts/packages/promo/types'
 import { withoutTrailingSlash } from 'ufo'
 import { buildValidatedBinaryDownload, XLSX_MAGIC_BYTES, XLSX_MIME_TYPE } from '~/utils/downloads'
 import { translateImporterUi } from '~/utils/importer-ui'
+import { getImportPromoSubject } from '~/utils/import-promo'
 
 export const useApiStore = defineStore(
   'api',
@@ -21,6 +23,16 @@ export const useApiStore = defineStore(
     }
 
     const tokenJWT = ref('')
+    const promoSubject = ref('')
+    const withPromoSubject = <T extends { item: Record<string, any> }>(response: T): T => {
+      const subject = getImportPromoSubject(response.item)
+      if (subject) promoSubject.value = subject
+      return response
+    }
+    const getPromo = (subject: string) => $api<Promo | null>('/api/promo', { query: { subject } })
+    const postPromoEvent = (body: PromoEvent) => $api('/api/promo/events', {
+      method: 'POST', body, keepalive: true, retry: 0,
+    })
 
     const isInitTokenJWT = computed(() => {
       return tokenJWT.value.length > 2
@@ -201,11 +213,11 @@ export const useApiStore = defineStore(
     }
 
     const getImportSession = async (sessionId: string): Promise<{ item: Record<string, any> }> => {
-      return await $api(`/api/import-sessions/${sessionId}`, {
+      return withPromoSubject(await $api(`/api/import-sessions/${sessionId}`, {
         headers: {
           Authorization: `Bearer ${tokenJWT.value}`
         }
-      })
+      }))
     }
 
     const uploadImportFile = async (sessionId: string, file: File): Promise<{ item: Record<string, any> }> => {
@@ -461,13 +473,13 @@ export const useApiStore = defineStore(
     }
 
     const runImportSession = async (sessionId: string, perRowDecisions: Record<string, string> = {}): Promise<{ item: Record<string, any> }> => {
-      return await $api(`/api/import-sessions/${sessionId}/run`, {
+      return withPromoSubject(await $api(`/api/import-sessions/${sessionId}/run`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${tokenJWT.value}`
         },
         body: JSON.stringify({ per_row_decisions: perRowDecisions }),
-      })
+      }))
     }
 
     const cancelImportSession = async (sessionId: string): Promise<{ item: Record<string, any> }> => {
@@ -489,13 +501,13 @@ export const useApiStore = defineStore(
     }
 
     const retryFailedImportSession = async (sessionId: string): Promise<{ item: Record<string, any> }> => {
-      return await $api(`/api/import-sessions/${sessionId}/retry-failed`, {
+      return withPromoSubject(await $api(`/api/import-sessions/${sessionId}/retry-failed`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${tokenJWT.value}`
         },
         body: JSON.stringify({}),
-      })
+      }))
     }
 
     const downloadImportSessionReportCsv = async (sessionId: string): Promise<{ blob: Blob, filename: string }> => {
@@ -576,19 +588,19 @@ export const useApiStore = defineStore(
     }
 
     const runBulkAttachSession = async (sessionId: string): Promise<{ item: Record<string, any>, result: Record<string, any> }> => {
-      return await $api(`/api/bulk-attach-sessions/${sessionId}/run`, {
+      return withPromoSubject(await $api(`/api/bulk-attach-sessions/${sessionId}/run`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tokenJWT.value}` },
         body: JSON.stringify({}),
-      })
+      }))
     }
 
     const resumeBulkAttachSession = async (sessionId: string): Promise<{ item: Record<string, any>, result?: Record<string, any> }> => {
-      return await $api(`/api/bulk-attach-sessions/${sessionId}/resume`, {
+      return withPromoSubject(await $api(`/api/bulk-attach-sessions/${sessionId}/resume`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tokenJWT.value}` },
         body: JSON.stringify({}),
-      })
+      }))
     }
 
     const getImportDepartments = async (): Promise<{ items: { id: string, name: string, parent_id: string | null }[] }> => {
@@ -647,6 +659,7 @@ export const useApiStore = defineStore(
 
     const init = async (b24: B24Frame) => {
       $b24 = b24
+      promoSubject.value = ''
       await reinitToken()
     }
 
@@ -685,6 +698,9 @@ export const useApiStore = defineStore(
 
     return {
       tokenJWT,
+      promoSubject,
+      getPromo,
+      postPromoEvent,
       isInitTokenJWT,
       checkHealth,
       init,

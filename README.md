@@ -1,6 +1,14 @@
 
 # Python Production Notes
 
+Initialize the private kernel UI dependency before installing/building the frontend:
+
+```bash
+git submodule update --init frontend/vendor/mp-kernel
+```
+
+Access to `marketplace-development/mp-kernel` on `git.bx` is required. The popup layer is pinned to an upstream commit; its source stays in the private repository. See [promo integration and release settings](docs/decisions/796492-promo.md).
+
 ## Runtime contract
 
 - HTTP path: `Nginx -> Gunicorn -> Django`
