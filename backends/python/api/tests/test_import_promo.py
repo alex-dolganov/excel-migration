@@ -16,12 +16,12 @@ from importer.models import ImportSession, PromoState
 @override_settings(PROMO_ENABLED=True, PROMO_URL="https://vibecode.bitrix24.com/?from=excel", PROMO_URL_RU="", PROMO_CAMPAIGN="vibecode-2026-11")
 class ImportPromoTest(TestCase):
     def setUp(self):
-        self.account = SimpleNamespace(member_id="member-1", domain_url="test.bitrix24.ru", b24_user_id=7)
+        self.account = SimpleNamespace(member_id="member-1", domain_url="test.bitrix24.com", b24_user_id=7)
         self.auth = patch("main.utils.decorators.auth_required.Bitrix24Account.get_from_jwt_token", return_value=self.account)
         self.auth_mock = self.auth.start()
         self.addCleanup(self.auth.stop)
         self.session = ImportSession.objects.create(
-            portal_member_id="member-1", portal_domain="test.bitrix24.ru", created_by_b24_user_id=7,
+            portal_member_id="member-1", portal_domain="test.bitrix24.com", created_by_b24_user_id=7,
             entity_type="contact", source_format="xlsx", original_filename="test.xlsx",
             status="completed", successful_rows=2,
         )
@@ -30,7 +30,7 @@ class ImportPromoTest(TestCase):
         self.headers = {"HTTP_AUTHORIZATION": "Bearer test-token"}
 
     def offer(self, subject=None):
-        return self.client.get(self.url, {"subject": str(subject or self.session.id)}, **self.headers)
+        return self.client.get(self.url, {"subject": str(subject or self.session.id), "ui_version": "regional-v1"}, **self.headers)
 
     def event(self, event="impression", **changes):
         offer = self.offer().json()
@@ -55,6 +55,7 @@ class ImportPromoTest(TestCase):
         self.assertIn("utm_source=bitrix-excel", offer["url"])
         self.assertIn("from=excel", offer["url"])
         self.assertIn("utm_campaign=vibecode-2026-11", offer["url"])
+        self.assertEqual(offer["brand"], "alaio")
         self.assertFalse(PromoState.objects.exists())
 
     def test_only_completed_imports_with_successful_rows_are_eligible(self):
@@ -82,10 +83,12 @@ class ImportPromoTest(TestCase):
                 self.account.domain_url = domain
                 ImportSession.objects.filter(pk=self.session.pk).update(portal_domain=domain)
                 offer = self.client.get(self.url, {
-                    "subject": str(self.session.id), "portal_domain": "spoof.bitrix24.ru",
+                    "subject": str(self.session.id), "portal_domain": "spoof.bitrix24.ru", "brand": "alaio",
+                    "ui_version": "regional-v1",
                 }, **self.headers).json()
                 parsed = urlsplit(offer["url"])
                 self.assertEqual(parsed.hostname, host)
+                self.assertEqual(offer["brand"], "bitrix24" if host.endswith(".tech") else "alaio")
                 query = parse_qs(parsed.query)
                 self.assertEqual(query["from"], ["excel-ru" if host.endswith(".tech") else "excel"])
                 self.assertEqual(query["utm_source"], ["bitrix-excel"])
@@ -94,9 +97,31 @@ class ImportPromoTest(TestCase):
 
     @override_settings(PROMO_URL_RU="http://invalid.example")
     def test_invalid_regional_url_disables_ru_offer_and_events(self):
+        self.account.domain_url = "test.bitrix24.ru"
+        ImportSession.objects.filter(pk=self.session.pk).update(portal_domain=self.account.domain_url)
         self.assertIsNone(self.offer().json())
         self.assertEqual(self.event().status_code, 204)
         self.assertFalse(PromoState.objects.exists())
+
+    def test_missing_ru_url_never_falls_back_to_alaio(self):
+        self.account.domain_url = "test.bitrix24.ru"
+        ImportSession.objects.filter(pk=self.session.pk).update(portal_domain=self.account.domain_url)
+        self.assertIsNone(self.offer().json())
+        self.assertEqual(self.event().status_code, 204)
+        self.assertFalse(PromoState.objects.exists())
+
+    @override_settings(PROMO_URL_RU="https://vibecode.bitrix24.tech/")
+    def test_old_alaio_only_tabs_do_not_receive_ru_offers(self):
+        old_client = self.client.get(self.url, {"subject": str(self.session.id)}, **self.headers)
+        self.assertEqual(old_client.json()["brand"], "alaio")
+        self.account.domain_url = "test.bitrix24.ru"
+        ImportSession.objects.filter(pk=self.session.pk).update(portal_domain=self.account.domain_url)
+        for ui_version in (None, "old", "unknown"):
+            params = {"subject": str(self.session.id)}
+            if ui_version is not None:
+                params["ui_version"] = ui_version
+            self.assertIsNone(self.client.get(self.url, params, **self.headers).json())
+        self.assertEqual(self.offer().json()["brand"], "bitrix24")
 
     def test_other_portal_domain_or_user_cannot_access_subject(self):
         for field, value in (("member_id", "foreign"), ("domain_url", "foreign.bitrix24.ru"), ("b24_user_id", 8)):

@@ -42,12 +42,13 @@ def promo_auth(view):
     return wrapped
 
 
+def is_ru_portal(account):
+    return bool(account and account.domain_url.lower().rstrip(".").endswith(".bitrix24.ru"))
+
+
 def campaign_config(account=None):
     campaign = settings.PROMO_CAMPAIGN
-    url = settings.PROMO_URL
-    if (account and settings.PROMO_URL_RU
-            and account.domain_url.lower().rstrip(".").endswith(".bitrix24.ru")):
-        url = settings.PROMO_URL_RU
+    url = settings.PROMO_URL_RU if is_ru_portal(account) else settings.PROMO_URL
     if not settings.PROMO_ENABLED or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", campaign):
         return None
     try:
@@ -97,6 +98,9 @@ def promo(request):
         session, status = find_subject(account, request.GET.get("subject"))
         if status != 200:
             return JsonResponse({"error": "request_invalid" if status == 422 else "Not found", "field": "subject"}, status=status)
+        # Already open old tabs only have the Alaio UI; never issue RU offers to them.
+        if is_ru_portal(account) and request.GET.get("ui_version") != "regional-v1":
+            return JsonResponse(None, safe=False)
         config = campaign_config(account)
         if not config or not eligible(session):
             return JsonResponse(None, safe=False)
@@ -108,6 +112,7 @@ def promo(request):
         query = dict(parse_qsl(url.query, keep_blank_values=True))
         query.update(utm_source="bitrix-excel", utm_campaign=campaign, utm_content=variant)
         return JsonResponse({"campaign": campaign, "variant": variant,
+                             "brand": "bitrix24" if is_ru_portal(account) else "alaio",
                              "url": urlunsplit(url._replace(query=urlencode(query)))})
     except Exception as exc:
         # Promo failures cannot stop an import or disclose account/configuration details.
