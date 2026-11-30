@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Жарнамалық хабарландырулар",
+    "privacyNotice": "Vibecode ұсынысын басқару үшін қолданба портал мен пайдаланушы идентификаторларын, науқан нұсқасын, алғашқы көрсету күнін, басу және жабу әрекеттерін сақтайды. CRM жазбалары мен файл мазмұны жарнама қызметіне жіберілмейді. Терезені жабу көрсетуді 30 күнге кейінге қалдырады, ал ұсынысты басу осы науқанның көрсетілімдерін тоқтатады. 90 күннен ескі күй деректері тазалау тапсырмасымен және қолданба жойылғанда өшіріледі.",
+    "back": "Импортқа оралу",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Жұмыс үдерісіңізге сай",
+    "later": "Кейінірек",
+    "a": {
+      "line1": "Қажетті функция жоқ па?",
+      "line2": "Өз қолданбаңызды жасаңыз.",
+      "body": "Қажетіңізді сипаттап, Alaio Vibecode ішінде жасанды интеллект көмегімен қолданба жасаңыз.",
+      "cta": "Alaio Vibecode қолданып көру"
+    },
+    "b": {
+      "line1": "Тапсырмаларыңызға сай",
+      "line2": "қолданба қажет пе?",
+      "body": "Тобыңыздың жұмыс үдерісіне сай қолданба жасаңыз. Тапсырманы сипаттаңыз — Alaio Vibecode ішіндегі жасанды интеллект оны орындауға көмектеседі.",
+      "cta": "Alaio Vibecode қолданып көру"
+    },
+    "c": {
+      "line1": "Сіздің идеяңыз.",
+      "line2": "Сіздің жаңа қолданбаңыз.",
+      "body": "Арнайы есеп немесе топқа арналған бақылау тақтасы керек пе? Alaio Vibecode ішіндегі жасанды интеллект арқылы идеяңызды қолданбаға айналдырыңыз.",
+      "cta": "Alaio Vibecode ашу"
+    }
   }
 }

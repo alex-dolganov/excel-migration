@@ -1,0 +1,173 @@
+[
+  {
+    "locale": "en",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Need an app built for your team?",
+    "width": 358
+  },
+  {
+    "locale": "de",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Brauchen Sie eine App für Ihre Aufgaben?",
+    "width": 358
+  },
+  {
+    "locale": "la",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "¿Necesitas una aplicación para tus tareas?",
+    "width": 358
+  },
+  {
+    "locale": "br",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Precisa de um aplicativo personalizado?",
+    "width": 358
+  },
+  {
+    "locale": "fr",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Besoin d’une application adaptée à vos tâches ?",
+    "width": 358
+  },
+  {
+    "locale": "it",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Ti serve un’applicazione per le tue attività?",
+    "width": 358
+  },
+  {
+    "locale": "pl",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Potrzebujesz aplikacji do swoich zadań?",
+    "width": 358
+  },
+  {
+    "locale": "ru",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Нужно приложение под ваши задачи?",
+    "width": 358
+  },
+  {
+    "locale": "ua",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Потрібен застосунок для ваших завдань?",
+    "width": 358
+  },
+  {
+    "locale": "tr",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Görevlerinize uygun bir uygulama mı gerekiyor?",
+    "width": 358
+  },
+  {
+    "locale": "sc",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "需要一款 适合您工作需求的应用？",
+    "width": 358
+  },
+  {
+    "locale": "tc",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "需要一款 符合您工作需求的應用程式？",
+    "width": 358
+  },
+  {
+    "locale": "ja",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "業務に合った アプリが必要ですか？",
+    "width": 358
+  },
+  {
+    "locale": "vn",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Cần một ứng dụng phù hợp với công việc?",
+    "width": 358
+  },
+  {
+    "locale": "id",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Butuh aplikasi untuk tugas Anda?",
+    "width": 358
+  },
+  {
+    "locale": "ms",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Perlukan aplikasi untuk tugasan anda?",
+    "width": 358
+  },
+  {
+    "locale": "th",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "ต้องการแอป ที่เหมาะกับงานของคุณใช่ไหม?",
+    "width": 358
+  },
+  {
+    "locale": "ar",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "rtl",
+    "scrollWidth": 358,
+    "title": "هل تحتاج إلى تطبيق يناسب مهامك؟",
+    "width": 358
+  },
+  {
+    "locale": "kz",
+    "background": "rgb(38, 38, 38)",
+    "buttonOverflow": false,
+    "direction": "ltr",
+    "scrollWidth": 358,
+    "title": "Тапсырмаларыңызға сай қолданба қажет пе?",
+    "width": 358
+  }
+]

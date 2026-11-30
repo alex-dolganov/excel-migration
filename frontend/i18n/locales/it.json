@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Notifiche promozionali",
+    "privacyNotice": "Per gestire l’offerta Vibecode, l’applicazione conserva gli identificativi del portale e dell’utente, la variante della campagna, la data della prima visualizzazione, i clic e le chiusure. I record CRM e il contenuto dei file non vengono inviati al servizio promozionale. La chiusura sospende l’offerta per 30 giorni; un clic interrompe le offerte della campagna. I dati con più di 90 giorni vengono eliminati dall’attività di pulizia e alla disinstallazione dell’applicazione.",
+    "back": "Torna all’importazione",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Per il tuo modo di lavorare",
+    "later": "Più tardi",
+    "a": {
+      "line1": "Manca una funzione?",
+      "line2": "Crea la tua applicazione.",
+      "body": "Descrivi ciò che ti serve e crea un’applicazione con l’IA in Alaio Vibecode.",
+      "cta": "Prova Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Ti serve un’applicazione",
+      "line2": "per le tue attività?",
+      "body": "Crea un’applicazione per i processi del tuo team. Descrivi l’attività e l’IA di Alaio Vibecode ti aiuterà a realizzarla.",
+      "cta": "Prova Alaio Vibecode"
+    },
+    "c": {
+      "line1": "La tua idea.",
+      "line2": "La tua prossima applicazione.",
+      "body": "Un report personalizzato o una dashboard per il team? Trasforma la tua idea in un’applicazione con l’IA in Alaio Vibecode.",
+      "cta": "Scopri Alaio Vibecode"
+    }
   }
 }

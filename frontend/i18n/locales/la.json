@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Avisos promocionales",
+    "privacyNotice": "Para gestionar la oferta de Vibecode, la aplicación guarda los identificadores del portal y del usuario, la variante de la campaña, la fecha de la primera visualización, los clics y los cierres. No se envían registros del CRM ni el contenido de los archivos al servicio promocional. Cerrar la oferta la pausa durante 30 días; hacer clic detiene las ofertas de esta campaña. Los datos con más de 90 días se eliminan mediante la tarea de limpieza y al desinstalar la aplicación.",
+    "back": "Volver a la importación",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Para tu forma de trabajar",
+    "later": "Más tarde",
+    "a": {
+      "line1": "¿Te falta una función?",
+      "line2": "Crea tu propia aplicación.",
+      "body": "Describe lo que necesitas y crea una aplicación con IA en Alaio Vibecode.",
+      "cta": "Probar Alaio Vibecode"
+    },
+    "b": {
+      "line1": "¿Necesitas una aplicación",
+      "line2": "para tus tareas?",
+      "body": "Crea una aplicación para los procesos de tu equipo. Describe la tarea y la IA de Alaio Vibecode te ayudará a resolverla.",
+      "cta": "Probar Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Tu idea.",
+      "line2": "Tu próxima aplicación.",
+      "body": "¿Un informe personalizado o un panel para tu equipo? Convierte tu idea en una aplicación con IA en Alaio Vibecode.",
+      "cta": "Explorar Alaio Vibecode"
+    }
   }
 }

@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "推廣通知",
+    "privacyNotice": "為管理 Vibecode 推廣，應用程式會儲存入口網站和使用者識別碼、活動版本、首次顯示日期、點擊及關閉紀錄。CRM 紀錄和檔案內容不會傳送至推廣服務。關閉視窗會暫停顯示 30 天；點擊後將停止顯示本次活動的推廣。超過 90 天的推廣狀態由清理工作刪除，解除安裝應用程式時也會刪除。",
+    "back": "返回匯入",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "專為您的工作流程設計",
+    "later": "稍後再說",
+    "a": {
+      "line1": "缺少某項功能？",
+      "line2": "建立您自己的應用程式。",
+      "body": "描述您的需求，透過 Alaio Vibecode 的 AI 建立應用程式。",
+      "cta": "試用 Alaio Vibecode"
+    },
+    "b": {
+      "line1": "需要一款",
+      "line2": "符合您工作需求的應用程式？",
+      "body": "為團隊的工作流程建立應用程式。描述任務，讓 Alaio Vibecode 的 AI 協助您實現。",
+      "cta": "試用 Alaio Vibecode"
+    },
+    "c": {
+      "line1": "您的創意。",
+      "line2": "您的下一款應用程式。",
+      "body": "需要自訂報表或團隊儀表板？透過 Alaio Vibecode 的 AI，將創意變成應用程式。",
+      "cta": "探索 Alaio Vibecode"
+    }
   }
 }

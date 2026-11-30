@@ -22,7 +22,7 @@ useHead({
         <NuxtPage />
       </NuxtLayout>
     </B24DashboardGroup>
-    <MpPromoModal
+    <RegionalImportPromo
       v-if="apiStore.promoSubject"
       :key="apiStore.promoSubject"
       :subject="apiStore.promoSubject"

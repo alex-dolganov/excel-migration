@@ -1,0 +1,47 @@
+2026-11-30 / task 796492 / delta from PR4 8344c99
+User correction: RU uses Bitrix24 Vibecode, dark green, no Alaio logo/name;
+international portals keep Alaio. UI language never chooses portal region.
+
+Isolated Django SQLite: python manage.py test tests.test_import_promo --verbosity 2
+Ran 17 tests in 0.267s. OK.
+Includes explicit server brand, spoofed query ignored, no RU URL fallback,
+invalid RU config fail-closed, old RU tabs suppressed without regional-v1,
+old international tabs still allowed. Identity/campaign/variant unchanged.
+
+Frontend target checks: node --test tests/promo-branding.test.mjs
+tests/promo-locales.test.mjs tests/import-promo.test.mjs
+23 tests / 23 pass / 0 fail.
+All 19 locale namespaces have no Alaio after RU presentation;
+international strings remain byte-for-byte unchanged.
+
+Full frontend: node --test tests/*.test.mjs
+tests 226 / pass 175 / fail 51 / skipped 0.
+Same pre-existing failures from GAP-1, no new failures.
+
+Full backend: python manage.py test tests --verbosity 1
+Ran 440 tests in 5.990s / pass 439 / fail 1.
+Same pre-existing GAP-1 failure:
+test_download_attachment_source_rejects_redirect_responses,
+AssertionError: ValueError not raised. No new failures.
+
+Production Docker build from final frontend source, isolated VibeCode validation:
+image excel-promo-ru-brand-v2-validation:796492, exit 0.
+Manifest sha256:30ce95c2786ffd386ffccd54edaae4243a8b6a602f8eaef7bec609fa150d7902
+Config sha256:8ec9900f14ca9de7ceea4ed7c43433b766b1597482c648499b14fa7fc2bbd0e2
+Includes final regional-v1 capability query. Live application images unchanged.
+
+CUA local real SFC + kernel MpPromoModal, 390x844:
+19 languages x 3 variants x 2 brands = 114 cases.
+57 RU: no Alaio text, no visible/accessible image, background rgb(6,38,31).
+57 international: Alaio text + visible logo, background rgb(38,38,38).
+No horizontal/button overflow; Arabic direction rtl.
+Same-document RU -> West -> RU remount: no brand leak.
+RU CTA actually opened https://vibecode.bitrix24.tech/ in a new tab;
+test-adapter events impression, click; no CRM or real campaign writes.
+Screenshots: 796492-promo-ru.jpg, 796492-promo-international.jpg,
+796492-promo-ru-ar-mobile.jpg. Detailed measurements: 796492-promo-brand-browser.json.
+Preview route removed before production validation.
+
+Palette: user requested dark green; background #0b3b30 to #06261f.
+CTA #34e8bb measured from the Russian platform's visible CTA DOM.
+Kernel pin unchanged; no private component code copied.

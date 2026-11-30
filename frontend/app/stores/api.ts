@@ -29,7 +29,9 @@ export const useApiStore = defineStore(
       if (subject) promoSubject.value = subject
       return response
     }
-    const getPromo = (subject: string) => $api<Promo | null>('/api/promo', { query: { subject } })
+    const getPromo = (subject: string) => $api<(Promo & { brand?: 'bitrix24' | 'alaio' }) | null>('/api/promo', {
+      query: { subject, ui_version: 'regional-v1' },
+    })
     const postPromoEvent = (body: PromoEvent) => $api('/api/promo/events', {
       method: 'POST', body, keepalive: true, retry: 0,
     })

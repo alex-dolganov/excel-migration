@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Tanıtım bildirimleri",
+    "privacyNotice": "Uygulama, Vibecode teklifini yönetmek için portal ve kullanıcı kimliklerini, kampanya varyantını, ilk gösterim tarihini, tıklamaları ve kapatma işlemlerini saklar. CRM kayıtları ve dosya içerikleri tanıtım hizmetine gönderilmez. Teklifi kapatmak gösterimi 30 gün erteler; tıklamak bu kampanyanın tekliflerini durdurur. 90 günden eski durum verileri temizleme göreviyle ve uygulama kaldırıldığında silinir.",
+    "back": "İçe aktarmaya dön",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Çalışma şeklinize uygun",
+    "later": "Daha sonra",
+    "a": {
+      "line1": "Bir özellik mi eksik?",
+      "line2": "Kendi uygulamanızı oluşturun.",
+      "body": "İhtiyacınızı anlatın ve Alaio Vibecode’da yapay zekâ ile bir uygulama oluşturun.",
+      "cta": "Alaio Vibecode’u deneyin"
+    },
+    "b": {
+      "line1": "Görevlerinize uygun",
+      "line2": "bir uygulama mı gerekiyor?",
+      "body": "Ekibinizin iş süreçlerine uygun bir uygulama oluşturun. Görevi anlatın, Alaio Vibecode’daki yapay zekâ çözmenize yardımcı olsun.",
+      "cta": "Alaio Vibecode’u deneyin"
+    },
+    "c": {
+      "line1": "Sizin fikriniz.",
+      "line2": "Yeni uygulamanız.",
+      "body": "Özel bir rapor veya ekip panosu mu gerekiyor? Fikrinizi Alaio Vibecode’da yapay zekâ ile bir uygulamaya dönüştürün.",
+      "cta": "Alaio Vibecode’u keşfedin"
+    }
   }
 }

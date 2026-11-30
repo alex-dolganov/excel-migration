@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Промосповіщення",
+    "privacyNotice": "Для показу пропозиції Vibecode застосунок зберігає ідентифікатори порталу й користувача, варіант кампанії, дату першого показу, переходи та закриття вікна. Записи CRM і вміст файлів не передаються до промосервісу. Закриття вікна відкладає показ на 30 днів, а перехід вимикає пропозицію поточної кампанії. Дані, старші за 90 днів, видаляються завданням очищення та під час видалення застосунку.",
+    "back": "До імпорту",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Для ваших робочих завдань",
+    "later": "Пізніше",
+    "a": {
+      "line1": "Бракує функції?",
+      "line2": "Створіть власний застосунок.",
+      "body": "Опишіть своє завдання та створіть застосунок за допомогою ШІ в Alaio Vibecode.",
+      "cta": "Спробувати Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Потрібен застосунок",
+      "line2": "для ваших завдань?",
+      "body": "Створіть застосунок для робочих процесів своєї команди. Опишіть завдання — ШІ в Alaio Vibecode допоможе його розв’язати.",
+      "cta": "Спробувати Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Ваша ідея.",
+      "line2": "Ваш новий застосунок.",
+      "body": "Власний звіт або робоча панель команди? Перетворіть ідею на застосунок за допомогою ШІ в Alaio Vibecode.",
+      "cta": "Відкрити Alaio Vibecode"
+    }
   }
 }

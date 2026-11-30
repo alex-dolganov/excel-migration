@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Notifications promotionnelles",
+    "privacyNotice": "Pour gérer l’offre Vibecode, l’application conserve les identifiants du portail et de l’utilisateur, la variante de la campagne, la date du premier affichage, les clics et les fermetures. Les données CRM et le contenu des fichiers ne sont pas transmis au service promotionnel. Fermer l’offre la suspend pendant 30 jours ; cliquer dessus arrête les offres de cette campagne. Les données de plus de 90 jours sont supprimées par la tâche de nettoyage et lors de la désinstallation de l’application.",
+    "back": "Retour à l’importation",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Pour votre façon de travailler",
+    "later": "Plus tard",
+    "a": {
+      "line1": "Il manque une fonction ?",
+      "line2": "Créez votre propre application.",
+      "body": "Décrivez votre besoin et créez une application avec l’IA dans Alaio Vibecode.",
+      "cta": "Essayer Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Besoin d’une application",
+      "line2": "adaptée à vos tâches ?",
+      "body": "Créez une application pour les processus de votre équipe. Décrivez la tâche et l’IA d’Alaio Vibecode vous aidera à la réaliser.",
+      "cta": "Essayer Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Votre idée.",
+      "line2": "Votre prochaine application.",
+      "body": "Un rapport personnalisé ou un tableau de bord pour l’équipe ? Transformez votre idée en application avec l’IA dans Alaio Vibecode.",
+      "cta": "Découvrir Alaio Vibecode"
+    }
   }
 }

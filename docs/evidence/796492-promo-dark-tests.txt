@@ -1,0 +1,45 @@
+2026-11-30 / task 796492 / main base 241dedc
+Branch: mpB24Dev/796492-promo-dark. Kernel: 444a33b (unchanged).
+
+Backend isolated SQLite /tmp/excel-796492-dark-tests inside api-python-worker:
+python manage.py test tests.test_import_promo --verbosity 2
+Ran 15 tests in 0.227s. OK.
+Includes authenticated RU domain selection, spoofed query ignored,
+non-RU/deceptive suffix fallback, UTM/query preservation, invalid RU URL fail-closed.
+
+python manage.py test tests --verbosity 1
+Ran 438 tests in 6.072s. FAILED (failures=1).
+437 pass; sole failure is existing test_download_attachment_source_rejects_redirect_responses,
+same redirect baseline recorded in GAP-1. No new failures.
+
+node --test tests/promo-locales.test.mjs tests/import-promo.test.mjs
+tests 21 / pass 21 / fail 0.
+19 supported locales have all 18 nonempty mpPromo strings, including all A/B/C copies.
+node --test tests/*.test.mjs
+tests 224 / pass 173 / fail 51 / skipped 0.
+Same 51 pre-existing frontend assertions as GAP-1, no new failures.
+
+CUA actual shared MpPromoModal with B24 UI 2.8 and local test adapter:
+dark .base-mode background rgb(38,38,38); title rgb(248,248,248),
+description rgb(167,169,171); existing light logo readable.
+All 19 locale B windows rendered at 390x844: no horizontal/button overflow.
+Arabic direction=rtl. Footer wraps long actions.
+Outside click left modal open. Events observed:
+impression, close:later, impression, close:cross, impression, close:escape.
+Preview route removed and dev server stopped before production build.
+Screenshots: 796492-promo-dark.jpg and 796492-promo-dark-ar-mobile.jpg.
+Detailed DOM measurements: 796492-promo-locales-browser.json.
+This is design verification, not another live CRM import.
+
+Local Docker build could not pull node:20-slim due daemon proxy timeout;
+global Docker/proxy settings were not changed. Production validation uses the
+same repository Dockerfile on VibeCode in /tmp/excel-dark-frontend-validation,
+with isolated image tag excel-promo-dark-validation:796492. Live app tags/env
+and campaign suppression are not changed by this validation.
+Validation Docker build: exit=0, all stages completed.
+Image manifest: 0de0ba0be901c96ae0d7a3f8849f0bea85825da6048549b1d58ffe6fcdbddfd4.
+Image config: 21a3070076a914ba7202c51eefd052b902f15631ed28d2af51a9daa7aafc7c6f.
+
+Independent team-review: backend/security OK (13/13 extra config assertions),
+UI/contracts OK, translation semantics OK. TH/MS/KZ review confidence lower;
+no claim of native editorial review. All three lenses: no confirmed findings.

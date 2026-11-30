@@ -1,0 +1,21 @@
+2026-11-30 / 796492 / Sasha approved displayed RU navy/mint and western spacing previews.
+Explicit instruction: merge GitHub, deploy server, verify, only then publish task update.
+
+node --test tests/promo-branding.test.mjs tests/promo-locales.test.mjs tests/import-promo.test.mjs
+tests 23 / pass 23 / fail 0.
+Fresh independent UI team-review: OK, no confirmed findings.
+Last delta is CSS + description margin; backend, events, translations unchanged.
+
+CUA on real RegionalImportPromo + kernel MpPromoModal:
+19 languages x 3 variants x 2 brands = 114 mobile cases, 390x844.
+No horizontal overflow, no clipped CTA, Arabic RTL.
+Final stable desktop gap: RU 16px, international 12px, opacity 1.
+Screenshots approved by Sasha:
+796492-promo-ru-v2-preview.jpg
+796492-promo-ru-v2-mobile-preview.jpg
+796492-promo-west-spacing-preview.jpg
+No preview route or machine-specific dev config in release source.
+
+Full suites from preceding logic delta: backend 439/440, frontend 175/226.
+Only the known redirect-test and 51 GAP-1 frontend failures; no new failures.
+Release build and live verification are recorded after execution.
