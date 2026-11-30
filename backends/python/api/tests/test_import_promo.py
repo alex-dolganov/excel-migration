@@ -13,7 +13,7 @@ from django.utils import timezone
 from importer.models import ImportSession, PromoState
 
 
-@override_settings(PROMO_ENABLED=True, PROMO_URL="https://vibecode.bitrix24.com/?from=excel", PROMO_CAMPAIGN="vibecode-2026-11")
+@override_settings(PROMO_ENABLED=True, PROMO_URL="https://vibecode.bitrix24.com/?from=excel", PROMO_URL_RU="", PROMO_CAMPAIGN="vibecode-2026-11")
 class ImportPromoTest(TestCase):
     def setUp(self):
         self.account = SimpleNamespace(member_id="member-1", domain_url="test.bitrix24.ru", b24_user_id=7)
@@ -66,6 +66,36 @@ class ImportPromoTest(TestCase):
         self.assertIsNone(self.offer().json())
         ImportSession.objects.filter(pk=self.session.pk).update(successful_rows=1, rollback_status="running")
         self.assertIsNone(self.offer().json())
+        self.assertFalse(PromoState.objects.exists())
+
+    @override_settings(PROMO_URL_RU="https://vibecode.bitrix24.tech/?from=excel-ru")
+    def test_regional_url_uses_authenticated_portal_not_query_parameters(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        for domain, host in (
+            ("test.bitrix24.ru", "vibecode.bitrix24.tech"),
+            ("TEST.BITRIX24.RU.", "vibecode.bitrix24.tech"),
+            ("test.bitrix24.com", "vibecode.bitrix24.com"),
+            ("test.bitrix24.ru.example.com", "vibecode.bitrix24.com"),
+        ):
+            with self.subTest(domain=domain):
+                self.account.domain_url = domain
+                ImportSession.objects.filter(pk=self.session.pk).update(portal_domain=domain)
+                offer = self.client.get(self.url, {
+                    "subject": str(self.session.id), "portal_domain": "spoof.bitrix24.ru",
+                }, **self.headers).json()
+                parsed = urlsplit(offer["url"])
+                self.assertEqual(parsed.hostname, host)
+                query = parse_qs(parsed.query)
+                self.assertEqual(query["from"], ["excel-ru" if host.endswith(".tech") else "excel"])
+                self.assertEqual(query["utm_source"], ["bitrix-excel"])
+                self.assertEqual(query["utm_campaign"], ["vibecode-2026-11"])
+                self.assertEqual(query["utm_content"], [offer["variant"]])
+
+    @override_settings(PROMO_URL_RU="http://invalid.example")
+    def test_invalid_regional_url_disables_ru_offer_and_events(self):
+        self.assertIsNone(self.offer().json())
+        self.assertEqual(self.event().status_code, 204)
         self.assertFalse(PromoState.objects.exists())
 
     def test_other_portal_domain_or_user_cannot_access_subject(self):

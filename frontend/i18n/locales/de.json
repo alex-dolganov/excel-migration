@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Werbehinweise",
+    "privacyNotice": "Für das Vibecode-Angebot speichert die App Portal- und Nutzerkennungen, die Kampagnenvariante, das Datum der ersten Anzeige sowie Klicks und Schließvorgänge. CRM-Datensätze und Dateiinhalte werden nicht an den Werbedienst übermittelt. Nach dem Schließen pausiert das Angebot 30 Tage; nach einem Klick endet es für diese Kampagne. Zustandsdaten, die älter als 90 Tage sind, werden durch die Bereinigungsaufgabe und bei der Deinstallation der App gelöscht.",
+    "back": "Zurück zum Import",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Für Ihre Arbeitsabläufe",
+    "later": "Vielleicht später",
+    "a": {
+      "line1": "Fehlt eine Funktion?",
+      "line2": "Erstellen Sie Ihre eigene App.",
+      "body": "Beschreiben Sie, was Sie brauchen, und erstellen Sie mit KI in Alaio Vibecode eine App.",
+      "cta": "Alaio Vibecode ausprobieren"
+    },
+    "b": {
+      "line1": "Brauchen Sie eine App",
+      "line2": "für Ihre Aufgaben?",
+      "body": "Erstellen Sie eine App für die Arbeitsabläufe Ihres Teams. Beschreiben Sie Ihre Aufgabe – die KI in Alaio Vibecode hilft bei der Umsetzung.",
+      "cta": "Alaio Vibecode ausprobieren"
+    },
+    "c": {
+      "line1": "Ihre Idee.",
+      "line2": "Ihre nächste App.",
+      "body": "Ein eigener Bericht oder ein Dashboard für Ihr Team? Machen Sie Ihre Idee mit KI in Alaio Vibecode zur App.",
+      "cta": "Alaio Vibecode entdecken"
+    }
   }
 }

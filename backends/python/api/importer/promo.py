@@ -42,9 +42,12 @@ def promo_auth(view):
     return wrapped
 
 
-def campaign_config():
+def campaign_config(account=None):
     campaign = settings.PROMO_CAMPAIGN
     url = settings.PROMO_URL
+    if (account and settings.PROMO_URL_RU
+            and account.domain_url.lower().rstrip(".").endswith(".bitrix24.ru")):
+        url = settings.PROMO_URL_RU
     if not settings.PROMO_ENABLED or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", campaign):
         return None
     try:
@@ -94,7 +97,7 @@ def promo(request):
         session, status = find_subject(account, request.GET.get("subject"))
         if status != 200:
             return JsonResponse({"error": "request_invalid" if status == 422 else "Not found", "field": "subject"}, status=status)
-        config = campaign_config()
+        config = campaign_config(account)
         if not config or not eligible(session):
             return JsonResponse(None, safe=False)
         campaign, url = config
@@ -127,7 +130,7 @@ def promo_events(request):
         session, status = find_subject(account, data.get("subject"))
         if status != 200:
             return JsonResponse({"error": "request_invalid" if status == 422 else "Not found", "field": "subject"}, status=status)
-        config = campaign_config()
+        config = campaign_config(account)
         if not config or not eligible(session):
             return HttpResponse(status=204)
         campaign, _ = config

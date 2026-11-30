@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Thông báo quảng bá",
+    "privacyNotice": "Để quản lý ưu đãi Vibecode, ứng dụng lưu mã định danh cổng và người dùng, biến thể chiến dịch, ngày hiển thị đầu tiên, lượt nhấp và thao tác đóng. Bản ghi CRM và nội dung tệp không được gửi đến dịch vụ quảng bá. Đóng cửa sổ sẽ tạm dừng hiển thị trong 30 ngày; nhấp vào ưu đãi sẽ dừng hiển thị cho chiến dịch này. Dữ liệu trạng thái cũ hơn 90 ngày được xóa bằng tác vụ dọn dẹp và khi gỡ cài đặt ứng dụng.",
+    "back": "Quay lại nhập dữ liệu",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Phù hợp với cách bạn làm việc",
+    "later": "Để sau",
+    "a": {
+      "line1": "Thiếu một tính năng?",
+      "line2": "Tạo ứng dụng của riêng bạn.",
+      "body": "Mô tả nhu cầu và tạo ứng dụng bằng AI trong Alaio Vibecode.",
+      "cta": "Dùng thử Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Cần một ứng dụng",
+      "line2": "phù hợp với công việc?",
+      "body": "Tạo ứng dụng cho quy trình làm việc của nhóm. Mô tả nhiệm vụ và để AI trong Alaio Vibecode giúp bạn thực hiện.",
+      "cta": "Dùng thử Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Ý tưởng của bạn.",
+      "line2": "Ứng dụng tiếp theo của bạn.",
+      "body": "Cần báo cáo tùy chỉnh hay bảng điều khiển cho nhóm? Biến ý tưởng thành ứng dụng bằng AI trong Alaio Vibecode.",
+      "cta": "Khám phá Alaio Vibecode"
+    }
   }
 }

@@ -22,11 +22,15 @@ useHead({
         <NuxtPage />
       </NuxtLayout>
     </B24DashboardGroup>
-    <MpPromoModal
-      v-if="apiStore.promoSubject"
-      :key="apiStore.promoSubject"
-      :subject="apiStore.promoSubject"
-      :api="promoApi"
-    />
+    <div class="dark">
+      <MpPromoModal
+        v-if="apiStore.promoSubject"
+        :key="apiStore.promoSubject"
+        :subject="apiStore.promoSubject"
+        :api="promoApi"
+        :portal="false"
+        :b24ui="{ footer: 'flex-wrap' }"
+      />
+    </div>
   </B24App>
 </template>

@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "الإشعارات الترويجية",
+    "privacyNotice": "لإدارة عرض Vibecode، يحفظ التطبيق معرّفات البوابة والمستخدم، ونسخة الحملة، وتاريخ العرض الأول، والنقرات وعمليات الإغلاق. لا تُرسل سجلات CRM أو محتويات الملفات إلى خدمة العروض الترويجية. يؤدي إغلاق النافذة إلى تأجيل العرض لمدة 30 يومًا، ويؤدي النقر إلى إيقاف عروض هذه الحملة. تُحذف بيانات الحالة الأقدم من 90 يومًا بواسطة مهمة التنظيف، وتُحذف أيضًا عند إزالة التطبيق.",
+    "back": "العودة إلى الاستيراد",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "مصمم لطريقة عملك",
+    "later": "لاحقًا",
+    "a": {
+      "line1": "هل تفتقد ميزة؟",
+      "line2": "أنشئ تطبيقك الخاص.",
+      "body": "صِف ما تحتاج إليه وأنشئ تطبيقًا بالذكاء الاصطناعي في Alaio Vibecode.",
+      "cta": "جرّب Alaio Vibecode"
+    },
+    "b": {
+      "line1": "هل تحتاج إلى تطبيق",
+      "line2": "يناسب مهامك؟",
+      "body": "أنشئ تطبيقًا يناسب سير عمل فريقك. صِف المهمة وسيساعدك الذكاء الاصطناعي في Alaio Vibecode على تنفيذها.",
+      "cta": "جرّب Alaio Vibecode"
+    },
+    "c": {
+      "line1": "فكرتك.",
+      "line2": "تطبيقك القادم.",
+      "body": "هل تحتاج إلى تقرير مخصص أو لوحة معلومات لفريقك؟ حوّل فكرتك إلى تطبيق بالذكاء الاصطناعي في Alaio Vibecode.",
+      "cta": "استكشف Alaio Vibecode"
+    }
   }
 }

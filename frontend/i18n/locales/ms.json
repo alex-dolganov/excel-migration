@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Pemberitahuan promosi",
+    "privacyNotice": "Untuk mengurus tawaran Vibecode, aplikasi menyimpan ID portal dan pengguna, variasi kempen, tarikh paparan pertama, klik dan tindakan penutupan. Rekod CRM dan kandungan fail tidak dihantar kepada perkhidmatan promosi. Menutup tetingkap menangguhkan paparan selama 30 hari; mengklik tawaran menghentikan paparan kempen ini. Data keadaan yang berusia lebih 90 hari dipadamkan oleh tugas pembersihan dan apabila aplikasi dinyahpasang.",
+    "back": "Kembali ke import",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Mengikut cara kerja anda",
+    "later": "Nanti sahaja",
+    "a": {
+      "line1": "Ada ciri yang tiada?",
+      "line2": "Cipta aplikasi anda sendiri.",
+      "body": "Terangkan keperluan anda dan cipta aplikasi dengan AI dalam Alaio Vibecode.",
+      "cta": "Cuba Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Perlukan aplikasi",
+      "line2": "untuk tugasan anda?",
+      "body": "Cipta aplikasi yang sesuai dengan aliran kerja pasukan anda. Terangkan tugasan dan biarkan AI dalam Alaio Vibecode membantu merealisasikannya.",
+      "cta": "Cuba Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Idea anda.",
+      "line2": "Aplikasi baharu anda.",
+      "body": "Perlukan laporan tersuai atau papan pemuka pasukan? Jadikan idea anda sebuah aplikasi dengan AI dalam Alaio Vibecode.",
+      "cta": "Terokai Alaio Vibecode"
+    }
   }
 }

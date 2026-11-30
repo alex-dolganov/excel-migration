@@ -112,8 +112,29 @@
     }
   },
   "mpPromo": {
-    "privacyLink": "Promotional notifications",
-    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
-    "back": "Back to import"
+    "privacyLink": "Powiadomienia promocyjne",
+    "privacyNotice": "Aby zarządzać ofertą Vibecode, aplikacja przechowuje identyfikatory portalu i użytkownika, wariant kampanii, datę pierwszego wyświetlenia oraz kliknięcia i zamknięcia. Rekordy CRM i zawartość plików nie są przesyłane do usługi promocyjnej. Zamknięcie wstrzymuje ofertę na 30 dni, a kliknięcie wyłącza ją w tej kampanii. Dane starsze niż 90 dni są usuwane przez zadanie czyszczenia oraz przy odinstalowaniu aplikacji.",
+    "back": "Wróć do importu",
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Dla Twojego sposobu pracy",
+    "later": "Później",
+    "a": {
+      "line1": "Brakuje funkcji?",
+      "line2": "Stwórz własną aplikację.",
+      "body": "Opisz, czego potrzebujesz, i stwórz aplikację z pomocą AI w Alaio Vibecode.",
+      "cta": "Wypróbuj Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Potrzebujesz aplikacji",
+      "line2": "do swoich zadań?",
+      "body": "Stwórz aplikację dopasowaną do procesów swojego zespołu. Opisz zadanie, a AI w Alaio Vibecode pomoże je zrealizować.",
+      "cta": "Wypróbuj Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Twój pomysł.",
+      "line2": "Twoja nowa aplikacja.",
+      "body": "Własny raport lub pulpit zespołu? Zmień swój pomysł w aplikację z pomocą AI w Alaio Vibecode.",
+      "cta": "Poznaj Alaio Vibecode"
+    }
   }
 }
