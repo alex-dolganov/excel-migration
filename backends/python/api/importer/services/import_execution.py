@@ -1,3 +1,4 @@
+from .file_duplicates import FileDuplicateIndex
 import os
 import re
 import time
@@ -3034,6 +3035,7 @@ def execute_dry_run(
     normalized_dedup_settings = normalize_dedup_settings(dedup_settings)
     user_resolver = BitrixUserResolver(account)
     dry_run_context = {"entity_config": dict(entity_config)} if entity_type == SMART_PROCESS_ENTITY_TYPE and isinstance(entity_config, dict) else None
+    file_duplicates = FileDuplicateIndex(normalized_dedup_settings)
     dedup_lookup_cache: dict[tuple, dict | None] = {}
     _warm_dedup_cache(
         account=account,
@@ -3128,6 +3130,13 @@ def execute_dry_run(
             user_resolver=user_resolver,
             default_field_values=default_field_values,
         )
+        file_match = file_duplicates.find(row_payload)
+        if file_match:
+            skipped_rows += 1
+            results.append({"row_number": row_number, "status": "skipped_duplicate", **file_match})
+            _report_dry_run_progress(progress_callback, checked_rows=checked_rows, ready_rows=ready_rows,
+                                     skipped_rows=skipped_rows, pending_decision_rows=pending_decision_rows)
+            continue
         existing_record_match = _bitrix_retry(
             lambda: find_existing_record_cached(
                 account,
@@ -3208,6 +3217,7 @@ def execute_dry_run(
             )
             continue
 
+        file_duplicates.remember(row_payload, row_number)
         ready_create_rows += 1
         results.append(
             {
@@ -3259,6 +3269,8 @@ def execute_import(
     entity_config: dict | None = None,
     on_rate_limit_pause=None,
     on_rate_limit_resume=None,
+    journal=None,
+    file_duplicate_index=None,
 ) -> dict:
     if is_linked_import_entity_type(entity_type):
         return execute_linked_import(
@@ -3290,6 +3302,7 @@ def execute_import(
         import_context["entity_config"] = dict(entity_config)
     if not import_context:
         import_context = None
+    file_duplicates = file_duplicate_index or FileDuplicateIndex(normalized_dedup_settings)
     import_dedup_cache: dict[tuple, dict | None] = {}
     _warm_dedup_cache(
         account=account,
@@ -3337,9 +3350,11 @@ def execute_import(
             on_rate_limit_resume()
 
     def _update_existing_record(record_id, row_payload: dict):
-        if entity_type == SMART_PROCESS_ENTITY_TYPE:
-            return update_smart_process_record(account, report_entity_config or {}, record_id, row_payload)
-        return update_entity_record(account, entity_type, record_id, row_payload)
+        def update():
+            if entity_type == SMART_PROCESS_ENTITY_TYPE:
+                return update_smart_process_record(account, report_entity_config or {}, record_id, row_payload)
+            return update_entity_record(account, entity_type, record_id, row_payload)
+        return journal.update(row_number, record_id, row_payload, update) if journal else update()
 
     def _flush_pending_batch():
         nonlocal created_rows, failed_rows, current_batch_size
@@ -3359,6 +3374,9 @@ def execute_import(
             if callable(on_rate_limit_resume):
                 on_rate_limit_resume()
 
+        if journal:
+            for pending_row_number, _payload in pending_batch:
+                journal.prepare_create(pending_row_number)
         try:
             batch_results, batch_created, batch_failed, batch_ids = _flush_crm_batch_with_fallback(
                 account,
@@ -3401,6 +3419,10 @@ def execute_import(
                 entity_type,
             )
 
+        if journal:
+            for result in batch_results:
+                if result.get("status") == "created":
+                    journal.created(result["row_number"], result["record_id"])
         results.extend(batch_results)
         created_rows += batch_created
         failed_rows += batch_failed
@@ -3514,6 +3536,14 @@ def execute_import(
                         updated_rows=updated_rows,
                         failed_rows=failed_rows,
                     )
+            continue
+
+        file_match = file_duplicates.find(row_payload)
+        if file_match:
+            skipped_rows += 1
+            results.append({"row_number": row_number, "status": "skipped_duplicate", **file_match,
+                            **build_import_result_report_meta(entity_type, row_payload=row_payload,
+                                record_id=file_match.get("record_id"), entity_config=report_entity_config)})
             continue
 
         try:
@@ -3709,6 +3739,8 @@ def execute_import(
                     results[-1]["file_attachment_error"] = "; ".join(_file_errors)
             continue
 
+        if journal:
+            journal.prepare_create(row_number)
         try:
             record_id = _bitrix_retry(
                 lambda: create_entity_record(account, entity_type, row_payload, context=import_context),
@@ -3739,6 +3771,9 @@ def execute_import(
                 break
             continue
 
+        if journal:
+            journal.created(row_number, record_id)
+        file_duplicates.remember(row_payload, row_number, record_id)
         created_rows += 1
         result_item = {
             "row_number": row_number,

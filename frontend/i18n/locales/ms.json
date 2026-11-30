@@ -110,5 +110,10 @@
       },
       "action": "Kemas kini status"
     }
+  },
+  "mpPromo": {
+    "privacyLink": "Promotional notifications",
+    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
+    "back": "Back to import"
   }
 }

@@ -13,6 +13,7 @@ function isSkipB24(toPath: string): boolean {
   return !toPath.includes(`${baseDir}`)
     || toPath.includes(`${baseDir}eula`)
     || toPath.includes(`${baseDir}render`)
+    || toPath === '/privacy' || toPath === '/privacy/'
 }
 
 export default defineNuxtRouteMiddleware(async (
@@ -40,6 +41,7 @@ export default defineNuxtRouteMiddleware(async (
   }
 
   try {
+    isUseB24Frame.value = true
     const { $initializeB24Frame } = useNuxtApp()
     const $b24: B24Frame = await $initializeB24Frame()
 

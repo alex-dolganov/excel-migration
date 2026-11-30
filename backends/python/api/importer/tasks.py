@@ -49,3 +49,12 @@ def resume_bulk_attach_session_task(session_id: str, account_id: str, resume_fro
 @celery_app.task(name="importer.cleanup_stuck_sessions")
 def cleanup_stuck_sessions_task():
     return cleanup_stuck_import_sessions()
+
+
+@celery_app.task(name="importer.rollback_import_session")
+def rollback_import_session_task(session_id: str, account_id: str):
+    from importer.services.background_jobs import _load_background_context
+    from importer.rollback_views import run_rollback
+
+    session, account = _load_background_context(session_id, account_id)
+    return run_rollback(session, account)

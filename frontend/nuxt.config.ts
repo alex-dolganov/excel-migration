@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { contentLocales } from './i18n/i18n.map'
 
 export default defineNuxtConfig({
+  extends: ['./vendor/mp-kernel/ts/packages/promo'],
   modules: [
     '@bitrix24/b24ui-nuxt',
     '@bitrix24/b24jssdk-nuxt',

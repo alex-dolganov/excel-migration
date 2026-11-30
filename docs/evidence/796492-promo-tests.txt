@@ -1,0 +1,56 @@
+796492 — дополнение: общее окно Vibecode. 30.11.2026.
+База: cb727bd. Kernel UI pin: 444a33bf1871c43438a9bde73e8361f2232b1b2b.
+Реализация: 669c379ec0a2bf09843904032558244fc0beb0cc.
+
+Backend: изолированная копия исходников внутри api-python-worker, тестовая SQLite,
+CRM не вызывается, auth в тестах подменён. Рабочий API/worker не обновлялись.
+
+  python manage.py test tests.test_import_promo --verbosity 2
+  Ran 13 tests in 0.275s
+  OK
+
+  python manage.py test tests --verbosity 0
+  Ran 436 tests in 5.190s
+  FAILED (failures=1)
+  FAIL: test_download_attachment_source_rejects_redirect_responses
+  AssertionError: ValueError not raised
+
+Это прежний единственный сбой: чистый main 399/400, до промо 422/423,
+после промо 435/436. Сравнение main сохранено в 796492-tests.txt.
+
+  call_command('makemigrations', 'importer', check=True, dry_run=True)
+  No changes detected in app 'importer'
+
+Frontend:
+  node --test tests/import-promo.test.mjs
+  tests 2; pass 2; fail 0
+  Проверены snapshot/polling, синхронный отчёт create/update/retry,
+  ошибочные/нулевые счётчики, dry-run/failed/cancelled и оба формата rollback.
+
+  node --test tests/*.test.mjs
+  tests 205; pass 154; fail 51
+  Сравнение имён с чистым main (203/152/51): новых падений 0.
+
+  ./node_modules/.bin/nuxt build
+  Build complete!
+  Локально Node v24.21.0, b24ui-nuxt 2.8.0.
+
+Браузерная проверка CUA: временная локальная fixture, реальный MpPromoModal
+из зафиксированного ядра с тестовым API. Виден RU-заголовок/описание/логотип.
+Первый показ -> impression ровно 1; «Позже» -> close/later;
+Escape -> close/escape; крестик -> close/cross. Окно закрывается.
+/privacy доступна вне Bitrix24 frame. Тестовая страница и dev-server удалены/остановлены.
+
+git diff --cached --check -> PASS
+Проверка staged diff на известные локальные ключи/вебхук -> совпадений 0.
+Независимое team-review UI + backend/security -> OK после исправления sync-пути.
+
+Журналы текущего прохода:
+/tmp/excel-promo-backend-result2.jsonl — 13 тестов
+/tmp/excel-promo-frontend-tests.log — полный frontend
+/tmp/excel-promo-helper-tests.log — повтор helper после ревью
+/tmp/excel-promo-final-build.log — итоговая сборка
+Полный backend вывод также в /tmp/excel-promo-full-tests.log на VM.
+
+Первый запуск изолированных backend-тестов оборвался с exit137 без результатов;
+повтор 13 тестов и полный 436 завершились, результаты приведены выше.

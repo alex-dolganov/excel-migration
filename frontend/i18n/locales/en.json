@@ -5,6 +5,19 @@
     "runtime_error": "The page crashed at runtime: {details}"
   },
   "importer": {
+    "rollback": {
+      "custom_field": "Custom field",
+      "more": "Show more",
+      "start": "Undo import", "retry": "Retry undo",
+      "confirm": "Records created by this upload will be deleted. Updated fields will be restored; later edits will be kept. Continue?",
+      "confirm_yes": "Yes, undo import", "cancel": "Go back",
+      "report": "Undo report", "download": "Download CSV report",
+      "unavailable": "Undo unavailable: no saved change history or this import type is not supported.",
+      "error": "Unable to undo import", "row": "Row", "record": "Record", "action": "Result",
+      "restored": "Restored fields", "preserved": "Later edits kept",
+      "states": {"running": "Undo in progress", "completed": "Import undone", "failed": "Undo incomplete. Check the report."},
+      "actions": {"pending": "Awaiting undo retry", "deleted": "Record deleted", "restored": "Previous values restored", "preserved_changes": "Later edits kept", "failed": "Unable to undo change"}
+    },
     "home": {
       "title": "Select import type",
       "description": "Your choice determines the next steps — file format, field mapping, and duplicate rules.",
@@ -1191,5 +1204,10 @@
       },
       "action": "Update status"
     }
+  },
+  "mpPromo": {
+    "privacyLink": "Promotional notifications",
+    "privacyNotice": "To manage Vibecode promotion, the app stores your portal and user identifiers, the campaign variant, the first display date, and clicks and closures. CRM records and file contents are not sent to the promotion service. Closing the offer pauses it for 30 days; clicking it stops further offers for this campaign. Promotional state older than 90 days is removed by the retention task and is deleted when the app is uninstalled.",
+    "back": "Back to import"
   }
 }

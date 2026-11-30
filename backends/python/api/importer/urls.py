@@ -1,4 +1,6 @@
 from django.urls import path
+from .rollback_views import import_session_rollback
+from .promo import promo, promo_events
 
 from .views import (
     bulk_attach_session_create,
@@ -33,6 +35,8 @@ from .views import (
 app_name = "importer"
 
 urlpatterns = [
+    path("api/promo", promo, name="promo"),
+    path("api/promo/events", promo_events, name="promo-events"),
     path("api/import-example-template.xlsx", import_example_template_xlsx, name="example-template-xlsx"),
     path("api/import-sessions", import_sessions, name="sessions"),
     path("api/import-sessions/<uuid:session_id>", import_session_detail, name="session-detail"),
@@ -44,6 +48,7 @@ urlpatterns = [
     path("api/import-sessions/<uuid:session_id>/validate", import_session_validate, name="session-validate"),
     path("api/import-sessions/<uuid:session_id>/run", import_session_run, name="session-run"),
     path("api/import-sessions/<uuid:session_id>/cancel", import_session_cancel, name="session-cancel"),
+    path("api/import-sessions/<uuid:session_id>/rollback", import_session_rollback, name="session-rollback"),
     path("api/import-sessions/<uuid:session_id>/report.csv", import_session_report_csv, name="session-report-csv"),
     path("api/import-sessions/<uuid:session_id>/retry-failed", import_session_retry_failed, name="session-retry-failed"),
     path("api/import-fields", import_fields, name="fields"),

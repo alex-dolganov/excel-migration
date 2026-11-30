@@ -5,3 +5,10 @@ node_modules
 dist
 coverage
 *.log
+vendor/mp-kernel/*
+!vendor/mp-kernel/ts
+vendor/mp-kernel/ts/*
+!vendor/mp-kernel/ts/packages
+vendor/mp-kernel/ts/packages/*
+!vendor/mp-kernel/ts/packages/promo
+vendor/mp-kernel/ts/packages/promo/test

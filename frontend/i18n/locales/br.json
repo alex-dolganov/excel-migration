@@ -5,6 +5,19 @@
     "runtime_error": "A página falhou em tempo de execução: {details}"
   },
   "importer": {
+    "rollback": {
+      "custom_field": "Campo personalizado",
+      "more": "Mostrar mais",
+      "start": "Desfazer importação", "retry": "Tentar desfazer novamente",
+      "confirm": "Os registros criados por este envio serão excluídos. Os campos atualizados serão restaurados; alterações posteriores serão mantidas. Continuar?",
+      "confirm_yes": "Sim, desfazer importação", "cancel": "Voltar",
+      "report": "Relatório de reversão", "download": "Baixar relatório CSV",
+      "unavailable": "Reversão indisponível: não há histórico salvo ou este tipo de importação não é compatível.",
+      "error": "Não foi possível desfazer a importação", "row": "Linha", "record": "Registro", "action": "Resultado",
+      "restored": "Campos restaurados", "preserved": "Alterações posteriores mantidas",
+      "states": {"running": "Reversão em andamento", "completed": "Importação desfeita", "failed": "Reversão incompleta. Verifique o relatório."},
+      "actions": {"pending": "Aguardando nova tentativa", "deleted": "Registro excluído", "restored": "Valores anteriores restaurados", "preserved_changes": "Alterações posteriores mantidas", "failed": "Não foi possível desfazer a alteração"}
+    },
     "home": {
       "title": "Selecione o tipo de importação",
       "description": "Sua escolha determina os próximos passos — formato de arquivo, mapeamento de campos e regras de duplicatas.",
@@ -1191,5 +1204,31 @@
       },
       "action": "Atualizar status"
     }
+  },
+  "mpPromo": {
+    "logoAlt": "Alaio Vibecode",
+    "kicker": "Feito para o seu trabalho",
+    "later": "Talvez mais tarde",
+    "a": {
+      "line1": "Falta um recurso?",
+      "line2": "Crie seu próprio aplicativo.",
+      "body": "Descreva sua necessidade e crie um aplicativo com IA no Alaio Vibecode.",
+      "cta": "Experimentar Alaio Vibecode"
+    },
+    "b": {
+      "line1": "Precisa de um",
+      "line2": "aplicativo personalizado?",
+      "body": "Crie um aplicativo para o trabalho da sua equipe. Descreva sua ideia e desenvolva com IA no Alaio Vibecode.",
+      "cta": "Experimentar Alaio Vibecode"
+    },
+    "c": {
+      "line1": "Sua ideia.",
+      "line2": "Seu próximo aplicativo.",
+      "body": "Um relatório ou painel para a equipe? Transforme sua ideia em um aplicativo com IA no Alaio Vibecode.",
+      "cta": "Conhecer Alaio Vibecode"
+    },
+    "privacyLink": "Notificações promocionais",
+    "privacyNotice": "Para gerenciar a promoção do Vibecode, o aplicativo armazena os identificadores do portal e do usuário, a variante da campanha, a data da primeira exibição, os cliques e os fechamentos. Os registros do CRM e o conteúdo do arquivo não são enviados ao serviço promocional. Fechar adia a oferta por 30 dias; clicar interrompe novas ofertas desta campanha. O estado promocional com mais de 90 dias é removido pela tarefa de retenção e na desinstalação.",
+    "back": "Voltar à importação"
   }
 }
