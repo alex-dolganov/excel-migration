@@ -1,5 +1,6 @@
 import csv
 import logging
+import uuid
 import os
 import posixpath
 import re
@@ -51,6 +52,7 @@ from .services.error_messages import (
 )
 from .services.excel_values import normalize_xlsx_cell_value, parse_xlsx_date_style_formats
 from .services.import_execution import execute_dry_run, execute_import, normalize_entity_dedup_settings
+from .services.migration_metrics import begin_run, finish_run, track_execution, track_preview, track_source
 from .services.import_rollback import ImportJournal, SUPPORTED_ENTITIES, rollback_availability
 from .services.file_duplicates import FileDuplicateIndex
 from .services.mapping import (
@@ -1156,7 +1158,8 @@ def claim_session_execution(session, *, retry=False):
             return None
         locked.status = ImportSession.Status.RUNNING
         locked.last_error = ""
-        locked.save(update_fields=["status", "last_error", "updated_at"])
+        locked.metrics_run_id = uuid.uuid4()
+        locked.save(update_fields=["status", "last_error", "metrics_run_id", "updated_at"])
         return locked
 
 
@@ -1891,10 +1894,22 @@ def release_stuck_sessions(portal_member_id: str, portal_domain: str) -> int:
         status=ImportSession.Status.RUNNING,
         updated_at__lt=cutoff,
     )
-    count = stuck.update(
-        status=ImportSession.Status.FAILED,
-        last_error=f"Сессия автоматически остановлена: не было активности более {_STUCK_SESSION_TIMEOUT_MINUTES} минут",
-    )
+    count = 0
+    for session_id in list(stuck.values_list("pk", flat=True)):
+        with transaction.atomic():
+            session = stuck.select_for_update().filter(pk=session_id).first()
+            if session is None:
+                continue
+            session.status = ImportSession.Status.FAILED
+            session.last_error = f"Сессия автоматически остановлена: не было активности более {_STUCK_SESSION_TIMEOUT_MINUTES} минут"
+            session.save(update_fields=["status", "last_error"])
+            # A metrics failure must not roll back recovery of the import itself.
+            try:
+                with transaction.atomic():
+                    finish_run(session, error_code="WORKER_TIMEOUT")
+            except Exception as error:
+                logging.warning("Migration timeout analytics unavailable: %s", type(error).__name__)
+            count += 1
     return count
 
 
@@ -1921,6 +1936,7 @@ def apply_preview_structure_overrides(columns, preview_rows, row_numbers, struct
 @require_http_methods(["GET", "POST", "DELETE"])
 @log_errors("import_sessions")
 @auth_required
+@track_source("create")
 def import_sessions(request: AuthorizedRequest):
     account = request.bitrix24_account
     portal_member_id = getattr(account, "member_id", "")
@@ -2830,6 +2846,7 @@ def import_session_validate(request: AuthorizedRequest, session_id):
     )
 
 
+@track_preview
 def execute_import_session_dry_run_now(
     session: ImportSession,
     account,
@@ -3072,6 +3089,7 @@ def import_session_dry_run(request: AuthorizedRequest, session_id):
     )
 
 
+@track_execution()
 def execute_import_session_run_now(session: ImportSession, account, *, per_row_decisions: dict | None = None) -> dict:
     if session.rollback_status or session.changes.exists():
         raise ValueError("This import has a change history; start a new upload")
@@ -3465,6 +3483,8 @@ def import_session_run(request: AuthorizedRequest, session_id):
     session = claim_session_execution(session, retry=False)
     if session is None:
         return JsonResponse({"error": "Import session is already running or rollback has started"}, status=409)
+    declared_count = min(_get_import_row_limit(), sum(1 for row_number in _row_numbers if row_number >= data_start_row))
+    begin_run(session, account, declared_count=declared_count)
 
     if is_import_queue_enabled():
         if getattr(account, "id", None) is None:
@@ -3561,6 +3581,7 @@ def import_session_report_csv(request: AuthorizedRequest, session_id):
     return response
 
 
+@track_execution(retry=True)
 def execute_import_session_retry_now(session: ImportSession, account) -> dict:
     session.refresh_from_db()
     if session.rollback_status:
@@ -3769,6 +3790,7 @@ def import_session_retry_failed(request: AuthorizedRequest, session_id):
     session = claim_session_execution(session, retry=True)
     if session is None:
         return JsonResponse({"error": "Import session is already running or rollback has started"}, status=409)
+    begin_run(session, account, retry=True, declared_count=len(retry_row_numbers))
 
     if is_import_queue_enabled():
         if getattr(account, "id", None) is None:
@@ -3806,6 +3828,7 @@ def import_session_retry_failed(request: AuthorizedRequest, session_id):
 @require_http_methods(["POST"])
 @log_errors("import_session_upload")
 @auth_required
+@track_source("upload")
 def import_session_upload(request: AuthorizedRequest, session_id):
     account = request.bitrix24_account
     portal_member_id = getattr(account, "member_id", "")
@@ -3859,6 +3882,7 @@ def import_session_upload(request: AuthorizedRequest, session_id):
 @require_http_methods(["GET", "PATCH"])
 @log_errors("import_session_preview")
 @auth_required
+@track_source("preview")
 def import_session_preview(request: AuthorizedRequest, session_id):
     account = request.bitrix24_account
     portal_member_id = getattr(account, "member_id", "")

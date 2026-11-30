@@ -1,0 +1,43 @@
+796492 / 755255 — аналитическая разметка Excel. 30.11.2026.
+База main 241dedc (PR2 уже смержен).
+
+Изолированная копия исходников в /tmp/excel-796492-tests внутри Docker worker.
+SQLite выбирается test в sys.argv; реальные CRM/авторизация и app.info в тестах подменены.
+Рабочий API/worker и production DB не обновлялись.
+
+  python manage.py test tests.test_migration_metrics --verbosity 1
+  Found 22 test(s).
+  Ran 22 tests in 0.283s
+  OK
+
+  call_command('test', 'tests', verbosity=0)
+  (app.info analytics provider patched; nested test fixtures override it as needed)
+  Ran 458 tests in 6.403s
+  FAILED (failures=1)
+  FAIL: test_download_attachment_source_rejects_redirect_responses
+  AssertionError: ValueError not raised
+
+До доработки main: 436 тестов, 435 прошли, тот же redirect-test.
+После: 458 тестов, 457 прошли. Новых падений нет.
+Исходное сравнение — 796492-promo-tests.txt и 796492-tests.txt, GAP-1.
+
+  call_command('makemigrations', 'importer', check=True, dry_run=True)
+  No changes detected in app 'importer'
+
+  python3 -m py_compile importer/services/migration_metrics.py importer/views.py
+    importer/tasks.py importer/services/background_jobs.py
+  PASS
+  git diff --check
+  PASS
+
+Проверены CSV upload/preview, семь событий, ошибки/частичные результаты,
+повторные доставки, отдельные счётчики retry, очередь/stale task/legacy message,
+отмена, оба пути worker timeout, полный preflight вместо sample,
+отказ app.info/аналитики, отделение времени metadata lookup от duration,
+сохранение после удаления истории, отсутствие PII/секретов.
+
+Независимые линзы team-review: lifecycle + privacy/schema. Находка по timeout
+исправлена, regression прошёл. Человеческое ревью/живая приёмка не заменяются тестами.
+
+Полный журнал: /tmp/excel-metrics-final-results.jsonl локально,
+/tmp/excel-metrics-targeted-final.log и /tmp/excel-metrics-full-tests.log на VM.

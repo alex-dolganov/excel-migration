@@ -8,6 +8,7 @@ from main.models import Bitrix24Account
 
 from importer.models import ImportSession
 from importer.services.error_messages import safe_format_import_error, set_import_error_language
+from importer.services.migration_metrics import finish_run
 
 STUCK_SESSION_TIMEOUT_MINUTES = int(os.getenv("IMPORT_STUCK_TIMEOUT_MINUTES", "40"))
 
@@ -52,6 +53,7 @@ def enqueue_import_session_run(session: ImportSession, account, *, per_row_decis
         str(session.id),
         str(getattr(account, "id", "")),
         per_row_decisions,
+        metrics_run_id=str(session.metrics_run_id or ""),
     )
     session.status = ImportSession.Status.RUNNING
     session.last_error = ""
@@ -74,7 +76,8 @@ def enqueue_import_session_dry_run(session: ImportSession, account, *, mode: str
 def enqueue_import_session_retry(session: ImportSession, account) -> str:
     from importer.tasks import retry_import_session_task
 
-    task = retry_import_session_task.delay(str(session.id), str(getattr(account, "id", "")))
+    task = retry_import_session_task.delay(str(session.id), str(getattr(account, "id", "")),
+                                           metrics_run_id=str(session.metrics_run_id or ""))
     session.status = ImportSession.Status.RUNNING
     session.last_error = ""
     _update_session_job_state(session, mode="retry", state="queued", task_id=str(getattr(task, "id", "")))
@@ -175,15 +178,18 @@ def _load_background_context(session_id: str, account_id: str) -> tuple[ImportSe
     return session, account
 
 
-def execute_import_session_run_background(*, session_id: str, account_id: str, per_row_decisions: dict | None = None):
+def execute_import_session_run_background(*, session_id: str, account_id: str, per_row_decisions: dict | None = None, metrics_run_id=None):
     from importer.views import execute_import_session_run_now
 
     session, account = _load_background_context(session_id, account_id)
+    if metrics_run_id and str(session.metrics_run_id) != str(metrics_run_id):
+        return {"session_id": str(session.id), "status": session.status}
     if session.rollback_status or session.changes.exists():
         return {"session_id": str(session.id), "status": session.status}
     if session.status == ImportSession.Status.CANCELLED:
         _update_session_job_state(session, mode="run", state="cancelled")
         session.save(update_fields=["summary", "updated_at"])
+        finish_run(session, account)
         return {"session_id": str(session.id), "status": session.status}
 
     _update_session_job_state(session, mode="run", state="running")
@@ -248,15 +254,18 @@ def execute_import_session_dry_run_background(*, session_id: str, account_id: st
     return result
 
 
-def execute_import_session_retry_background(*, session_id: str, account_id: str):
+def execute_import_session_retry_background(*, session_id: str, account_id: str, metrics_run_id=None):
     from importer.views import execute_import_session_retry_now
 
     session, account = _load_background_context(session_id, account_id)
+    if metrics_run_id and str(session.metrics_run_id) != str(metrics_run_id):
+        return {"session_id": str(session.id), "status": session.status}
     if session.rollback_status:
         return {"session_id": str(session.id), "status": session.status}
     if session.status == ImportSession.Status.CANCELLED:
         _update_session_job_state(session, mode="retry", state="cancelled")
         session.save(update_fields=["summary", "updated_at"])
+        finish_run(session, account)
         return {"session_id": str(session.id), "status": session.status}
 
     _update_session_job_state(session, mode="retry", state="running")
@@ -298,6 +307,7 @@ def cleanup_stuck_import_sessions() -> dict:
             _update_session_job_state(session, mode="run", state="failed", error=session.last_error)
             session.save(update_fields=["status", "last_error", "summary", "updated_at"])
             fixed += 1
+            finish_run(session, error_code="WORKER_TIMEOUT")
             logging.warning("Marked stuck import session %s as failed", session.id)
         except Exception as exc:
             logging.error("Failed to cleanup stuck session %s: %s", session.id, exc)
