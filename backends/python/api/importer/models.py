@@ -77,6 +77,7 @@ class ImportSession(models.Model):
     rollback_supported = models.BooleanField(default=False)
     rollback_report = models.JSONField(default=dict, blank=True)
     rollback_started_at = models.DateTimeField(null=True, blank=True)
+    metrics_run_id = models.UUIDField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -199,3 +200,37 @@ class PromoState(models.Model):
         constraints = [models.UniqueConstraint(
             fields=["portal_member_id", "b24_user_id", "campaign"], name="uniq_promo_user_campaign",
         )]
+
+
+class MigrationRun(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    session_id = models.UUIDField(db_index=True)
+    started_at = models.DateTimeField()
+    is_retry = models.BooleanField(default=False)
+    declared_count = models.PositiveIntegerField(default=0)
+    context = models.JSONField(default=dict)
+
+
+class MigrationEvent(models.Model):
+    # No FK to a session/account: deleting history or uninstalling must preserve metrics.
+    name = models.CharField(max_length=32, db_index=True)
+    occurred_at = models.DateTimeField(db_index=True)
+    session_id = models.UUIDField(db_index=True)
+    run_id = models.UUIDField(null=True, blank=True, db_index=True)
+    portal_id = models.CharField(max_length=255, db_index=True)
+    client_id = models.CharField(max_length=128, null=True, blank=True)
+    app = models.CharField(max_length=64)
+    version = models.CharField(max_length=32)
+    source = models.CharField(max_length=32)
+    source_tool = models.CharField(max_length=16)
+    tariff = models.CharField(max_length=64, null=True, blank=True)
+    is_retry = models.BooleanField(default=False)
+    declared_count = models.PositiveIntegerField(default=0)
+    migrated_count = models.PositiveIntegerField(default=0)
+    duration = models.FloatField(default=0)
+    error_code = models.CharField(max_length=32, blank=True)
+    outcome = models.CharField(max_length=16, blank=True)
+    idempotency_key = models.CharField(max_length=64, unique=True)
+
+    class Meta:
+        db_table = "migration_event"

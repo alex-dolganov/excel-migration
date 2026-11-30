@@ -14,11 +14,12 @@ from .services.background_jobs import (
 
 
 @celery_app.task(name="importer.run_import_session")
-def run_import_session_task(session_id: str, account_id: str, per_row_decisions: dict | None = None):
+def run_import_session_task(session_id: str, account_id: str, per_row_decisions: dict | None = None, metrics_run_id=None):
     return execute_import_session_run_background(
         session_id=session_id,
         account_id=account_id,
         per_row_decisions=per_row_decisions,
+        **({"metrics_run_id": metrics_run_id} if metrics_run_id else {}),
     )
 
 
@@ -28,8 +29,9 @@ def dry_run_import_session_task(session_id: str, account_id: str):
 
 
 @celery_app.task(name="importer.retry_import_session")
-def retry_import_session_task(session_id: str, account_id: str):
-    return execute_import_session_retry_background(session_id=session_id, account_id=account_id)
+def retry_import_session_task(session_id: str, account_id: str, metrics_run_id=None):
+    return execute_import_session_retry_background(session_id=session_id, account_id=account_id,
+                                                   **({"metrics_run_id": metrics_run_id} if metrics_run_id else {}))
 
 
 @celery_app.task(name="importer.run_bulk_attach_session")

@@ -8,6 +8,7 @@ coverage
 vendor/mp-kernel/*
 !vendor/mp-kernel/ts
 vendor/mp-kernel/ts/*
+!vendor/mp-kernel/ts/tsconfig.base.json
 !vendor/mp-kernel/ts/packages
 vendor/mp-kernel/ts/packages/*
 !vendor/mp-kernel/ts/packages/promo
