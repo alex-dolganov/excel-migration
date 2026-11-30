@@ -1,0 +1,40 @@
+2026-11-30 / task 796492 / authorized VibeCode deployment and mp24 verification
+Released origin/main: 241dedc803da82fefa132fe511ab8aa1543c8c76
+Kernel: 444a33bf1871c43438a9bde73e8361f2232b1b2b
+Previous checkout: 1a26765acd1d700ee677077777ca241b484c6983
+Provenance: /opt/excel-current-release.json
+Release source/env: /opt/excel-releases/241dedc
+Frontend runtime context: /opt/excel-runtime/241dedc
+Private backup: /opt/excel-backups/pre-241dedc; no secrets exported.
+
+Original Docker build failed: missing kernel ../../tsconfig.base.json.
+Fallback: clean detached main + complete pinned submodule; locked dependencies;
+standalone Nuxt production build; no native .node modules; Node20 runtime image.
+Nuxt: Build complete. Server total size 2.72 MB.
+Django tests.test_import_promo: Ran 13 tests, OK.
+node --test tests/import-promo.test.mjs: pass 2, fail 0.
+Migrations: [X] 0019_import_rollback, [X] 0020_promo_state. No 0021 deployed.
+Services: api-python healthy; api-python-worker running; frontend running.
+Direct backend /healthz: 200. Unauthenticated /api/promo: 401.
+PROMO_ENABLED=True; campaign=vibecode-2026-11; valid HTTPS target=True.
+Test target: https://vibecode.bitrix24.com/ (final target still requires agreement).
+Retention cron: daily 03:17 server time; cron active.
+Source = live API = worker promo.py SHA256:
+0ba22c9f53f2ade237ab64560ffd1b9aa6dbfc622b466f5da775d67438d4ec31
+Built image = HTTP served /_nuxt/B4RFuNfN.js SHA256:
+4019d6db7a502e3613091e9f4b06635bde636f111b8fda0bd16f0a98581e75e7
+
+Live UI: https://mp24.bitrix24.ru/marketplace/app/61/ (same VibeCode origin).
+The old /75/ launch stayed on loading after reload; /61/ opened normally.
+CSV: banner-qa-mp24.csv; synthetic contact; name/last name/email mapping.
+Preview/dry run: no promo. Final: processed=1, created=1, errors=0, skipped=0.
+Session: 4a545f1e-29a9-4cca-b2b2-11ae085db850; completed; user 59.
+PromoState: campaign vibecode-2026-11, variant b,
+shown_at=2026-11-30T12:18:45.730700Z, clicks=1, closes=0.
+Sasha observed the banner and questioned the logo and .com destination.
+Automated UI observation preceded the show; after the user's click it was hidden.
+No screenshot of the open modal was captured. Do not reset suppression.
+
+Open: final target URL; logo appearance. PRD section3 explicitly names Alaio
+Vibecode; section7 requires target URL confirmation. Shared SVG embeds a light
+raster logo with its dark backdrop removed; it loses contrast on the light modal.
