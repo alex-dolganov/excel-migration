@@ -1,5 +1,6 @@
 796492 / 755255 — аналитическая разметка Excel. 30.11.2026.
 База main 241dedc (PR2 уже смержен).
+Реализация 99e3afd694c81dda43a9ac2e477d37e0ba016bb4, PR #3.
 
 Изолированная копия исходников в /tmp/excel-796492-tests внутри Docker worker.
 SQLite выбирается test в sys.argv; реальные CRM/авторизация и app.info в тестах подменены.
@@ -7,12 +8,12 @@ SQLite выбирается test в sys.argv; реальные CRM/автори�
 
   python manage.py test tests.test_migration_metrics --verbosity 1
   Found 22 test(s).
-  Ran 22 tests in 0.283s
+  Ran 22 tests in 0.303s
   OK
 
   call_command('test', 'tests', verbosity=0)
   (app.info analytics provider patched; nested test fixtures override it as needed)
-  Ran 458 tests in 6.403s
+  Ran 458 tests in 6.796s
   FAILED (failures=1)
   FAIL: test_download_attachment_source_rejects_redirect_responses
   AssertionError: ValueError not raised
@@ -39,5 +40,5 @@ SQLite выбирается test в sys.argv; реальные CRM/автори�
 Независимые линзы team-review: lifecycle + privacy/schema. Находка по timeout
 исправлена, regression прошёл. Человеческое ревью/живая приёмка не заменяются тестами.
 
-Полный журнал: /tmp/excel-metrics-final-results.jsonl локально,
+Полный журнал: /tmp/excel-metrics-final-reviewed-results.jsonl локально,
 /tmp/excel-metrics-targeted-final.log и /tmp/excel-metrics-full-tests.log на VM.
