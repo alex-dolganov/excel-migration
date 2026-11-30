@@ -18,4 +18,31 @@ No preview route or machine-specific dev config in release source.
 
 Full suites from preceding logic delta: backend 439/440, frontend 175/226.
 Only the known redirect-test and 51 GAP-1 frontend failures; no new failures.
-Release build and live verification are recorded after execution.
+Release build and live verification:
+GitHub PR #4 MERGED, main 2f801e40bd92d33a1ef69684249bcbcd868d6000.
+Clean git archive + pinned kernel promo/base tsconfig only.
+Artifact sha256 0b9ca16d9060971c37d0247272aea0a00308366a69787ad2b9f15b916a91051b.
+Production API/worker/frontend build: exit 0, BUILD_APPROVED_OK.
+Actual release image: Django promo tests 17/17 OK; frontend target tests 23/23 OK.
+Cutover: running_imports 0, migrate --check OK, CUTOVER_APPROVED_OK, exit 0.
+API healthy / HTTP healthz 200; public /api/promo without auth 401.
+API/worker source promo.py sha256 matches clean archive:
+2d4185853a079f64516acf185553ff4cf97c495bae2a4caba65ee8d8b1088388.
+Public stylesheet /_nuxt/entry.Ziyp2xKD.css matches live image byte-for-byte:
+371f1f62e63cece48de9c5f63955ee6fadbb10fd28a979ef0f8a31c346ee50e4.
+PROMO_URL_RU=https://vibecode.bitrix24.tech/; complete environment preserved;
+PROMO_CAMPAIGN=vibecode-2026-11 unchanged. No analytics PR #3 / migration 0021.
+
+Live mp24 through Chrome app /61/:
+One synthetic lead from excel-live-promo-test.csv, title explicitly marked as test.
+Import d8be1408-ab7d-4605-942d-a73f2d2deece completed: 1 created, 0 errors.
+Sasha confirmed the displayed banner works; server recorded closes_delta 1,
+close_method later, closed_at 2026-11-30T14:20:38.687216+00:00.
+Actual authenticated HTTP offer: brand bitrix24, host vibecode.bitrix24.tech;
+old client without capability returns null.
+The existing test user's campaign row was privately snapshotted before the repeat
+and restored exactly afterwards; suppression verified again. Other users untouched.
+MP24_QA_RESTORED exact_original=yes suppression=yes.
+Test import undone using authenticated rollback HTTP 202; final verification:
+rollback_status completed, change_state reverted, action deleted, error None.
+No test CRM record remains; original campaign state retained.
